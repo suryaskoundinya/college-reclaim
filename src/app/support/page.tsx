@@ -1,5 +1,6 @@
 "use client";
 
+import { Navbar } from "@/components/navbar"
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Send, HelpCircle, Instagram, CheckCircle, Coffee } from "lucide-react";
@@ -54,7 +55,8 @@ export default function SupportPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-background">
+      <Navbar />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <BackButton />
         
@@ -64,14 +66,14 @@ export default function SupportPage() {
           className="text-center mb-8 sm:mb-12"
         >
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-gradient-to-br from-violet-600 to-indigo-600 rounded-2xl flex items-center justify-center">
+            <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center">
               <HelpCircle className="text-white w-8 h-8" />
             </div>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent mb-4">
+          <h1 className="text-3xl sm:text-4xl font-bold text-primary mb-4">
             Help Center
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto text-sm sm:text-base">
+          <p className="text-muted-foreground max-w-2xl mx-auto text-sm sm:text-base">
             We're here to help! Reach out to us with any questions, concerns, or feedback.
           </p>
         </motion.div>
@@ -82,9 +84,9 @@ export default function SupportPage() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2 }}
-            className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 sm:p-8"
+            className="bg-card rounded-2xl shadow-lg p-6 sm:p-8"
           >
-            <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">
+            <h2 className="text-2xl font-bold mb-6 text-foreground">
               Send us a Message
             </h2>
             
@@ -97,10 +99,10 @@ export default function SupportPage() {
                 <div className="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mb-4">
                   <CheckCircle className="text-green-600 dark:text-green-400 w-8 h-8" />
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                <h3 className="text-xl font-semibold text-foreground mb-2">
                   Message Sent!
                 </h3>
-                <p className="text-gray-600 dark:text-gray-400">
+                <p className="text-muted-foreground">
                   We'll get back to you as soon as possible.
                 </p>
               </motion.div>
@@ -161,7 +163,7 @@ export default function SupportPage() {
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700"
+                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                   {isSubmitting ? (
                     "Sending..."
@@ -214,27 +216,27 @@ export default function SupportPage() {
             </motion.div>
 
             {/* Contact Info Card */}
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 sm:p-8">
-              <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">
+            <div className="bg-card rounded-2xl shadow-lg p-6 sm:p-8">
+              <h2 className="text-2xl font-bold mb-6 text-foreground">
                 Contact Information
               </h2>
 
               <div className="space-y-6">
                 <div className="flex items-start space-x-4">
                   <div className="w-12 h-12 bg-violet-100 dark:bg-violet-900 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <Mail className="text-violet-600 dark:text-violet-400 w-6 h-6" />
+                    <Mail className="text-primary w-6 h-6" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                    <h3 className="font-semibold text-foreground mb-1">
                       Email Us
                     </h3>
                     <a
                       href="mailto:collegereclaimjc@gmail.com"
-                      className="text-violet-600 dark:text-violet-400 hover:underline"
+                      className="text-primary hover:underline"
                     >
                       collegereclaimjc@gmail.com
                     </a>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                    <p className="text-sm text-muted-foreground mt-1">
                       We typically respond within 24-48 hours
                     </p>
                   </div>
@@ -245,7 +247,7 @@ export default function SupportPage() {
                     <Instagram className="text-pink-600 dark:text-pink-400 w-6 h-6" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                    <h3 className="font-semibold text-foreground mb-1">
                       Follow Us
                     </h3>
                     <a
@@ -256,7 +258,7 @@ export default function SupportPage() {
                     >
                       @college_reclaim
                     </a>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                    <p className="text-sm text-muted-foreground mt-1">
                       Stay updated with our latest news
                     </p>
                   </div>
@@ -264,7 +266,7 @@ export default function SupportPage() {
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-violet-600 to-indigo-600 rounded-2xl shadow-lg p-8 text-white">
+            <div className="bg-primary rounded-2xl shadow-lg p-8 text-white">
               <h3 className="text-xl font-bold mb-4">Quick FAQs</h3>
               <div className="space-y-4">
                 <div>

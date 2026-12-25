@@ -24,7 +24,7 @@ export function BackButton({
           variant="outline"
           size="sm"
           onClick={() => router.back()}
-          className="bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700"
+          className="bg-card hover:bg-gray-100 dark:hover:bg-gray-700"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back
@@ -35,7 +35,7 @@ export function BackButton({
           variant="outline"
           size="sm"
           onClick={() => router.push("/")}
-          className="bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700"
+          className="bg-card hover:bg-gray-100 dark:hover:bg-gray-700"
         >
           <Home className="w-4 h-4 mr-2" />
           Home

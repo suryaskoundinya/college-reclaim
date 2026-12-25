@@ -11,7 +11,7 @@ export function EnhancedItemSkeleton() {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
     >
-      <Card className="overflow-hidden hover:shadow-xl transition-shadow duration-300">
+      <Card className="overflow-hidden hover:shadow-sm transition-shadow duration-300">
         {/* Image Skeleton */}
         <div className="relative h-48 bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800 animate-pulse">
           <div className="absolute top-3 right-3">
@@ -37,7 +37,7 @@ export function EnhancedItemSkeleton() {
               <Skeleton className="h-5 w-24 rounded-full" />
             </div>
 
-            <div className="space-y-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+            <div className="space-y-2 pt-3 border-t border-border">
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-full" />
             </div>
@@ -78,7 +78,7 @@ export function EnhancedBookSkeleton() {
             <Skeleton className="h-4 w-3/4" />
 
             {/* Price Skeleton */}
-            <div className="bg-gray-100 dark:bg-gray-700 rounded-lg p-3 border border-gray-200 dark:border-gray-600 mt-4">
+            <div className="bg-muted rounded-lg p-3 border border-border mt-4">
               <div className="flex items-center justify-between">
                 <Skeleton className="h-6 w-24" />
                 <Skeleton className="h-4 w-16" />
@@ -92,7 +92,7 @@ export function EnhancedBookSkeleton() {
             </div>
 
             {/* Contact Skeleton */}
-            <div className="space-y-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+            <div className="space-y-2 pt-3 border-t border-border">
               <Skeleton className="h-4 w-32 mb-2" />
               <Skeleton className="h-8 w-full" />
               <Skeleton className="h-8 w-full" />

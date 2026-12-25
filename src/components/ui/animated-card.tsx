@@ -21,10 +21,10 @@ export function AnimatedCard({
   ...props
 }: AnimatedCardProps) {
   const variantStyles = {
-    default: "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg",
-    glass: "bg-white/70 dark:bg-gray-800/70 backdrop-blur-md border border-white/20 dark:border-gray-700/50 shadow-xl",
-    gradient: "bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border border-gray-200 dark:border-gray-700 shadow-xl",
-    minimal: "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-md"
+    default: "bg-card border border-border shadow-lg",
+    glass: "bg-white/70 dark:bg-gray-800/70 backdrop-blur-md border border-white/20 dark:border-gray-700/50 shadow-sm",
+    gradient: "bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border border-border shadow-sm",
+    minimal: "bg-card border border-border shadow-md"
   }
 
   return (
@@ -38,7 +38,7 @@ export function AnimatedCard({
       }}
       whileTap={{ scale: 0.98 }}
       className={cn(
-        "rounded-xl overflow-hidden transition-all duration-300 hover:shadow-2xl",
+        "rounded-xl overflow-hidden transition-all duration-300 hover:shadow-sm",
         variantStyles[variant],
         className
       )}
@@ -72,8 +72,8 @@ export function HoverCard({ children, className, glowColor = "violet" }: HoverCa
       transition={{ duration: 0.3 }}
       className={cn(
         "group relative rounded-xl overflow-hidden",
-        "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700",
-        "shadow-lg hover:shadow-2xl transition-all duration-300",
+        "bg-card border border-border",
+        "shadow-lg hover:shadow-sm transition-all duration-300",
         glowColors[glowColor],
         className
       )}
@@ -114,7 +114,7 @@ export function GlassCard({ children, className, blur = "md" }: GlassCardProps) 
         "bg-white/70 dark:bg-gray-800/70",
         blurStrength[blur],
         "border border-white/20 dark:border-gray-700/50",
-        "shadow-xl hover:shadow-2xl transition-all duration-300",
+        "shadow-sm hover:shadow-sm transition-all duration-300",
         className
       )}
     >
@@ -139,9 +139,9 @@ export function FloatingCard({ children, className }: FloatingCardProps) {
       }}
       className={cn(
         "rounded-xl overflow-hidden",
-        "bg-white dark:bg-gray-800",
-        "border border-gray-200 dark:border-gray-700",
-        "shadow-lg hover:shadow-2xl transition-all duration-300",
+        "bg-card",
+        "border border-border",
+        "shadow-lg hover:shadow-sm transition-all duration-300",
         className
       )}
     >

@@ -38,7 +38,7 @@ export function AuthProtectedContact({
     return (
       <div className={cn("space-y-2", className)}>
         {showTitle && (
-          <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide">
+          <h4 className="text-xs font-semibold text-foreground/80 uppercase tracking-wide">
             Contact Information
           </h4>
         )}
@@ -60,8 +60,8 @@ export function AuthProtectedContact({
         className={cn(
           "relative overflow-hidden rounded-lg border",
           variant === "card" 
-            ? "bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 border-gray-200 dark:border-gray-700 p-4" 
-            : "bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 p-3",
+            ? "bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 border-border p-4" 
+            : "bg-muted border-border p-3",
           className
         )}
       >
@@ -71,7 +71,7 @@ export function AuthProtectedContact({
         <div className="relative z-10 space-y-3">
           {showTitle && (
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide flex items-center gap-2">
+              <h4 className="text-xs font-semibold text-foreground/80 uppercase tracking-wide flex items-center gap-2">
                 <Lock className="h-3 w-3" />
                 Contact Information
               </h4>
@@ -82,11 +82,11 @@ export function AuthProtectedContact({
           <div className="space-y-2 filter blur-sm select-none pointer-events-none">
             <div className="flex items-center gap-2 text-sm">
               <Mail className="h-4 w-4 text-gray-400" />
-              <span className="text-gray-500 dark:text-gray-400">user@example.com</span>
+              <span className="text-muted-foreground">user@example.com</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
               <Phone className="h-4 w-4 text-gray-400" />
-              <span className="text-gray-500 dark:text-gray-400">+91 98765 43210</span>
+              <span className="text-muted-foreground">+91 98765 43210</span>
             </div>
           </div>
 
@@ -99,13 +99,13 @@ export function AuthProtectedContact({
           >
             <Button
               onClick={handleLoginClick}
-              className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+              className="w-full bg-primary text-primary-foreground hover:bg-primary/90 text-white shadow-lg hover:shadow-sm transition-all duration-300"
               size="sm"
             >
               <LogIn className="h-4 w-4 mr-2" />
               Login to View Contact
             </Button>
-            <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-2">
+            <p className="text-xs text-center text-muted-foreground mt-2">
               Sign in to see contact details
             </p>
           </motion.div>
@@ -125,7 +125,7 @@ export function AuthProtectedContact({
       className={cn("space-y-3", className)}
     >
       {showTitle && (
-        <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide">
+        <h4 className="text-xs font-semibold text-foreground/80 uppercase tracking-wide">
           Contact Information
         </h4>
       )}
@@ -137,7 +137,7 @@ export function AuthProtectedContact({
               href={`mailto:${contactInfo.email}`}
               whileHover={{ scale: 1.02, x: 4 }}
               whileTap={{ scale: 0.98 }}
-              className="flex items-center gap-2 text-sm text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 transition-colors p-2 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-900/20 group"
+              className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors p-2 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-900/20 group"
             >
               <Mail className="h-4 w-4 group-hover:animate-pulse" />
               <span className="truncate font-medium">{contactInfo.email}</span>
@@ -157,7 +157,7 @@ export function AuthProtectedContact({
           )}
         </div>
       ) : (
-        <p className="text-xs text-gray-500 dark:text-gray-400 italic p-2 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+        <p className="text-xs text-muted-foreground italic p-2 bg-muted rounded-lg border border-border">
           No contact information provided
         </p>
       )}

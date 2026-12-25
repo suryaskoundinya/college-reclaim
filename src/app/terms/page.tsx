@@ -1,5 +1,6 @@
 "use client";
 
+import { Navbar } from "@/components/navbar"
 import { motion } from "framer-motion";
 import { FileText, AlertTriangle, UserX, Shield, Gavel, Mail } from "lucide-react";
 import { BackButton } from "@/components/ui/back-button";
@@ -8,7 +9,8 @@ import { Footer } from "@/components/footer";
 
 export default function TermsOfServicePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-background">
+      <Navbar />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <BackButton />
         
@@ -18,14 +20,14 @@ export default function TermsOfServicePage() {
           className="text-center mb-12"
         >
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-gradient-to-br from-violet-600 to-indigo-600 rounded-2xl flex items-center justify-center">
+            <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center">
               <FileText className="text-white w-8 h-8" />
             </div>
           </div>
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent mb-4">
+          <h1 className="text-4xl font-bold text-primary mb-4">
             Terms of Service
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-muted-foreground">
             Last Updated: December 21, 2025
           </p>
         </motion.div>
@@ -34,14 +36,14 @@ export default function TermsOfServicePage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 space-y-8"
+          className="bg-card rounded-2xl shadow-lg p-8 space-y-8"
         >
           {/* Introduction */}
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Agreement to Terms
             </h2>
-            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               Welcome to College Reclaim. By accessing or using our platform, you agree to be bound by these Terms of Service 
               and all applicable laws and regulations. If you do not agree with any of these terms, you are prohibited from 
               using or accessing this site.
@@ -52,18 +54,18 @@ export default function TermsOfServicePage() {
           <section>
             <div className="flex items-center space-x-3 mb-4">
               <Shield className="text-violet-600 w-6 h-6" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+              <h2 className="text-2xl font-bold text-foreground">
                 Use License
               </h2>
             </div>
             
-            <div className="space-y-4 text-gray-600 dark:text-gray-400">
+            <div className="space-y-4 text-muted-foreground">
               <p className="leading-relaxed">
                 Permission is granted to temporarily use College Reclaim for personal, non-commercial purposes. This license includes:
               </p>
               
               <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
-                <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">You May:</h3>
+                <h3 className="font-semibold text-foreground mb-2">You May:</h3>
                 <ul className="list-disc list-inside space-y-2 ml-4">
                   <li>Create an account and use our services</li>
                   <li>Report lost and found items</li>
@@ -74,7 +76,7 @@ export default function TermsOfServicePage() {
               </div>
 
               <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
-                <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">You May Not:</h3>
+                <h3 className="font-semibold text-foreground mb-2">You May Not:</h3>
                 <ul className="list-disc list-inside space-y-2 ml-4">
                   <li>Modify or copy the materials</li>
                   <li>Use the materials for commercial purposes</li>
@@ -89,11 +91,11 @@ export default function TermsOfServicePage() {
 
           {/* User Accounts */}
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               User Accounts
             </h2>
             
-            <div className="space-y-4 text-gray-600 dark:text-gray-400">
+            <div className="space-y-4 text-muted-foreground">
               <p className="leading-relaxed">
                 When you create an account with us, you must provide accurate, complete, and current information. 
                 You are responsible for:
@@ -115,11 +117,11 @@ export default function TermsOfServicePage() {
 
           {/* User Content */}
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               User-Generated Content
             </h2>
             
-            <div className="space-y-4 text-gray-600 dark:text-gray-400">
+            <div className="space-y-4 text-muted-foreground">
               <p className="leading-relaxed">
                 By posting content on College Reclaim (including item descriptions, photos, reviews, or comments), you grant us:
               </p>
@@ -147,16 +149,16 @@ export default function TermsOfServicePage() {
           <section>
             <div className="flex items-center space-x-3 mb-4">
               <AlertTriangle className="text-violet-600 w-6 h-6" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+              <h2 className="text-2xl font-bold text-foreground">
                 Prohibited Activities
               </h2>
             </div>
             
-            <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
+            <p className="text-muted-foreground leading-relaxed mb-4">
               You agree not to engage in any of the following activities:
             </p>
             
-            <ul className="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-400 ml-4">
+            <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
               <li>Posting false, misleading, or fraudulent information</li>
               <li>Impersonating another person or entity</li>
               <li>Harassing, threatening, or abusing other users</li>
@@ -172,13 +174,13 @@ export default function TermsOfServicePage() {
 
           {/* Lost and Found Guidelines */}
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Lost and Found Item Guidelines
             </h2>
             
-            <div className="space-y-4 text-gray-600 dark:text-gray-400">
+            <div className="space-y-4 text-muted-foreground">
               <div>
-                <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                <h3 className="font-semibold text-foreground mb-2">
                   For Lost Items
                 </h3>
                 <ul className="list-disc list-inside space-y-2 ml-4">
@@ -190,7 +192,7 @@ export default function TermsOfServicePage() {
               </div>
 
               <div>
-                <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                <h3 className="font-semibold text-foreground mb-2">
                   For Found Items
                 </h3>
                 <ul className="list-disc list-inside space-y-2 ml-4">
@@ -216,12 +218,12 @@ export default function TermsOfServicePage() {
           <section>
             <div className="flex items-center space-x-3 mb-4">
               <Gavel className="text-violet-600 w-6 h-6" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+              <h2 className="text-2xl font-bold text-foreground">
                 Disclaimer
               </h2>
             </div>
             
-            <div className="space-y-4 text-gray-600 dark:text-gray-400">
+            <div className="space-y-4 text-muted-foreground">
               <p className="leading-relaxed">
                 The materials on College Reclaim are provided on an 'as is' basis. We make no warranties, expressed or implied, 
                 and hereby disclaim all other warranties including, without limitation:
@@ -235,7 +237,7 @@ export default function TermsOfServicePage() {
                 <li>That any defects will be corrected</li>
               </ul>
 
-              <div className="bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg p-4 mt-4">
+              <div className="bg-gray-50 dark:bg-gray-900/50 border border-border rounded-lg p-4 mt-4">
                 <p className="text-sm">
                   College Reclaim does not guarantee the recovery of lost items or verify the authenticity of listings. 
                   Users are solely responsible for their interactions with other users.
@@ -246,11 +248,11 @@ export default function TermsOfServicePage() {
 
           {/* Limitations of Liability */}
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Limitations of Liability
             </h2>
             
-            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               In no event shall College Reclaim or its suppliers be liable for any damages (including, without limitation, 
               damages for loss of data or profit, or due to business interruption) arising out of the use or inability to 
               use the materials on College Reclaim, even if we have been notified orally or in writing of the possibility 
@@ -260,16 +262,16 @@ export default function TermsOfServicePage() {
 
           {/* Indemnification */}
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Indemnification
             </h2>
             
-            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               You agree to indemnify, defend, and hold harmless College Reclaim, its officers, directors, employees, and 
               agents from any claims, liabilities, damages, losses, and expenses arising from:
             </p>
             
-            <ul className="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-400 ml-4 mt-4">
+            <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4 mt-4">
               <li>Your use of the platform</li>
               <li>Your violation of these Terms of Service</li>
               <li>Your violation of any rights of another party</li>
@@ -281,12 +283,12 @@ export default function TermsOfServicePage() {
           <section>
             <div className="flex items-center space-x-3 mb-4">
               <UserX className="text-violet-600 w-6 h-6" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+              <h2 className="text-2xl font-bold text-foreground">
                 Termination
               </h2>
             </div>
             
-            <div className="space-y-4 text-gray-600 dark:text-gray-400">
+            <div className="space-y-4 text-muted-foreground">
               <p className="leading-relaxed">
                 We may terminate or suspend your account and access to the service immediately, without prior notice or liability, 
                 for any reason, including but not limited to:
@@ -309,11 +311,11 @@ export default function TermsOfServicePage() {
 
           {/* Governing Law */}
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Governing Law
             </h2>
             
-            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               These Terms shall be governed and construed in accordance with the laws of India, without regard to its conflict 
               of law provisions. Any disputes arising from these terms shall be resolved in the courts of competent jurisdiction.
             </p>
@@ -321,11 +323,11 @@ export default function TermsOfServicePage() {
 
           {/* Changes to Terms */}
           <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Changes to Terms
             </h2>
             
-            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               We reserve the right to modify or replace these Terms at any time at our sole discretion. We will provide notice 
               of any material changes by posting the new Terms on this page and updating the "Last Updated" date. Your continued 
               use of the platform after any changes constitutes acceptance of the new Terms.
@@ -336,16 +338,16 @@ export default function TermsOfServicePage() {
           <section className="border-t pt-6">
             <div className="flex items-center space-x-3 mb-4">
               <Mail className="text-violet-600 w-6 h-6" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+              <h2 className="text-2xl font-bold text-foreground">
                 Contact Us
               </h2>
             </div>
             
-            <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
+            <p className="text-muted-foreground leading-relaxed mb-4">
               If you have any questions about these Terms of Service, please contact us:
             </p>
             
-            <div className="bg-gradient-to-br from-violet-600 to-indigo-600 rounded-lg p-6 text-white">
+            <div className="bg-primary rounded-lg p-6 text-white">
               <p className="mb-2">
                 <strong>Email:</strong>{" "}
                 <a href="mailto:collegereclaimjc@gmail.com" className="underline hover:text-violet-200">
@@ -368,10 +370,10 @@ export default function TermsOfServicePage() {
 
           {/* Acknowledgment */}
           <section className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-800 rounded-lg p-6">
-            <h3 className="font-bold text-gray-900 dark:text-gray-100 mb-2">
+            <h3 className="font-bold text-foreground mb-2">
               Acknowledgment
             </h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-sm text-muted-foreground">
               By using College Reclaim, you acknowledge that you have read these Terms of Service and agree to be bound by them. 
               These Terms constitute the entire agreement between you and College Reclaim regarding your use of the service.
             </p>

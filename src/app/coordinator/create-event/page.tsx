@@ -154,7 +154,7 @@ export default function CreateEventPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-950 dark:to-gray-900">
+    <div className="min-h-screen bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <BackButton />
 
@@ -164,14 +164,14 @@ export default function CreateEventPage() {
           className="text-center mb-8 mt-6"
         >
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center">
+            <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center">
               <Calendar className="text-white w-8 h-8" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+          <h1 className="text-3xl font-bold text-foreground mb-2">
             Create New Event
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-muted-foreground">
             Fill in the details to create a campus event
           </p>
         </motion.div>
@@ -332,14 +332,14 @@ export default function CreateEventPage() {
                   ) : (
                     <label
                       htmlFor="imageFile"
-                      className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer transition-all border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer transition-all border-border bg-muted hover:bg-gray-100 dark:hover:bg-gray-700"
                     >
                       <div className="flex flex-col items-center justify-center pt-5 pb-6">
                         <ImageIcon className="w-12 h-12 mb-3 text-gray-400" />
-                        <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
+                        <p className="mb-2 text-sm text-muted-foreground">
                           <span className="font-semibold">Click to upload</span> or drag and drop
                         </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                        <p className="text-xs text-muted-foreground">
                           PNG, JPG or WEBP (max 5MB)
                         </p>
                       </div>
@@ -352,7 +352,7 @@ export default function CreateEventPage() {
                     onChange={handleImageChange}
                     className="hidden"
                   />
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-muted-foreground">
                     Optional: Add a poster or banner for your event
                   </p>
                 </div>
@@ -361,7 +361,7 @@ export default function CreateEventPage() {
                   <Button
                     type="submit"
                     disabled={isLoading}
-                    className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                    className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
                   >
                     {isLoading ? (
                       <>

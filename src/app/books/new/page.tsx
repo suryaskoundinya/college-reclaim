@@ -1,5 +1,6 @@
 "use client"
 
+import { Navbar } from "@/components/navbar"
 import { useState, useRef } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
@@ -42,8 +43,8 @@ export default function NewBookPage() {
   // Redirect if not authenticated
   if (status === "loading") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-        <div className="container mx-auto px-4 py-8 max-w-2xl">
+      <div className="min-h-screen bg-background">
+        <div className="page max-w-2xl py-8">
           <Skeleton className="h-6 w-32 mb-6" />
           <Card>
             <CardHeader>
@@ -184,31 +185,21 @@ export default function NewBookPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-background">
+      <Navbar />
       <div className="container mx-auto px-4 py-8 max-w-2xl">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
-        >
-          <Link href="/books" className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 mb-4 transition-colors">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Books
+        <div className="mb-8">
+          <Link href="/books" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="size-4" /> Books
           </Link>
-          
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-3 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl">
-              <BookOpen className="w-8 h-8 text-white" />
+          <div className="mt-4 flex items-center gap-3">
+            <span className="grid size-11 place-items-center rounded-xl bg-accent text-accent-foreground"><BookOpen className="size-5" /></span>
+            <div>
+              <h1 className="page-title">List a book</h1>
+              <p className="text-sm text-muted-foreground">Sell or rent a book you no longer need to another student.</p>
             </div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              List a Book
-            </h1>
           </div>
-          <p className="text-gray-600 dark:text-gray-300">
-            Share your books with fellow students. List them for rent or sale to help others while earning some money.
-          </p>
-        </motion.div>
+        </div>
 
         {/* Form */}
         <motion.div
@@ -216,7 +207,7 @@ export default function NewBookPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <Card className="shadow-xl border border-gray-200 dark:border-gray-700">
+          <Card>
             <CardHeader>
               <CardTitle className="text-xl font-semibold">Book Details</CardTitle>
             </CardHeader>
@@ -284,7 +275,7 @@ export default function NewBookPage() {
                       <SelectContent>
                         <SelectItem value="RENT" className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <Clock className="h-4 w-4 text-purple-600" />
+                            <Clock className="h-4 w-4 text-primary" />
                             <div>
                               <div className="font-medium">For Rent</div>
                               <div className="text-xs text-gray-500">Lend temporarily for monthly payment</div>
@@ -344,7 +335,7 @@ export default function NewBookPage() {
                 {/* Upload Book Image (Optional) */}
                 <div className="space-y-2">
                   <Label className="text-sm font-semibold">Upload Book Image (Optional)</Label>
-                  <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                  <div className="border-2 border-dashed border-border rounded-lg p-4 hover:border-primary/50 transition-colors">
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -366,7 +357,7 @@ export default function NewBookPage() {
                         <img
                           src={URL.createObjectURL(uploadedFile)}
                           alt={uploadedFile.name}
-                          className="w-full h-48 object-cover rounded-lg border-2 border-gray-300 dark:border-gray-600"
+                          className="w-full h-48 object-cover rounded-lg border-2 border-border"
                         />
                         <Button
                           type="button"
@@ -419,7 +410,7 @@ export default function NewBookPage() {
                   <Button
                     type="submit"
                     disabled={loading}
-                    className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                    className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
                   >
                     {loading ? (
                       <div className="flex items-center gap-2">
@@ -443,12 +434,12 @@ export default function NewBookPage() {
           transition={{ delay: 0.2 }}
           className="mt-8"
         >
-          <Card className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
+          <Card className="bg-accent/50 border-border">
             <CardContent className="p-6">
-              <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-3">
+              <h3 className="font-semibold text-foreground mb-3">
                 💡 Tips for a successful listing:
               </h3>
-              <ul className="space-y-2 text-sm text-blue-800 dark:text-blue-200">
+              <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>• Be honest about the book's condition to build trust</li>
                 <li>• Price competitively by checking similar books</li>
                 <li>• Include detailed descriptions to attract the right buyers</li>

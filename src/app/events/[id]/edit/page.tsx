@@ -1,5 +1,6 @@
 "use client";
 
+import { Navbar } from "@/components/navbar"
 import { useState, useEffect, useMemo } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -184,7 +185,8 @@ export default function EditEventPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-background">
+      <Navbar />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <BackButton />
 
@@ -194,14 +196,14 @@ export default function EditEventPage() {
           className="text-center mb-8 mt-6"
         >
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-indigo-600 rounded-2xl flex items-center justify-center">
+            <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center">
               <Calendar className="text-white w-8 h-8" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+          <h1 className="text-3xl font-bold text-foreground mb-2">
             Edit Event
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-muted-foreground">
             Update your event details
           </p>
         </motion.div>
@@ -334,7 +336,7 @@ export default function EditEventPage() {
                       <img 
                         src={imagePreview} 
                         alt="Event preview" 
-                        className="w-full h-64 object-cover rounded-lg border-2 border-gray-300 dark:border-gray-600"
+                        className="w-full h-64 object-cover rounded-lg border-2 border-border"
                       />
                       <div className="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center gap-2">
                         <Button
@@ -358,10 +360,10 @@ export default function EditEventPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center hover:border-purple-500 transition-colors cursor-pointer"
+                    <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-purple-500 transition-colors cursor-pointer"
                          onClick={() => document.getElementById('image-upload')?.click()}>
                       <Upload className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                      <p className="text-sm text-muted-foreground mb-2">
                         Click to upload or drag and drop
                       </p>
                       <p className="text-xs text-gray-500">PNG, JPG up to 5MB</p>
@@ -390,7 +392,7 @@ export default function EditEventPage() {
                   <Button
                     type="submit"
                     disabled={isLoading}
-                    className="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700"
+                    className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
                   >
                     {isLoading ? "Updating..." : "Update Event"}
                   </Button>

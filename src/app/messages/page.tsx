@@ -1,14 +1,14 @@
 "use client";
 
+import { Navbar } from "@/components/navbar"
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Loader2, MessageSquare, ArrowLeft, Trash2 } from "lucide-react";
-import { format } from "date-fns";
+import Link from "next/link";
+import { MessageSquare, Trash2 } from "lucide-react";
+import { EmptyState, timeAgo } from "@/components/listing";
 import { ChatModal } from "@/components/chat-modal";
 import { toast } from "sonner";
 
@@ -113,127 +113,83 @@ export default function MessagesPage() {
     return `${conversation.itemType.replace("_", " ")} conversation`;
   };
 
-  if (status === "loading") {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
+  const TYPE_LABEL: Record<string, string> = { LOST_ITEM: "Lost item", FOUND_ITEM: "Found item", BOOK: "Book", EVENT: "Event" }
+  const open = (conversation: ConversationListItem, otherUser: { id: string; name: string; image?: string }) =>
+    setSelectedConversation({
+      id: conversation.id,
+      receiverId: otherUser.id,
+      receiverName: otherUser.name || "User",
+      receiverImage: otherUser.image,
+      itemType: conversation.itemType,
+      itemId: conversation.itemId,
+      itemTitle: getItemTitle(conversation),
+    });
 
   return (
-    <div className="min-h-screen bg-background py-8">
-      <div className="max-w-4xl mx-auto px-4">
-        <div className="flex items-center gap-4 mb-6">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => router.back()}
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <div>
-            <h1 className="text-3xl font-bold text-foreground">Messages</h1>
-            <p className="text-muted-foreground mt-1">
-              Your conversations about items and events
-            </p>
-          </div>
-        </div>
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <main className="page max-w-3xl pb-12">
+        <header className="page-head">
+          <h1 className="page-title">Messages</h1>
+          <p className="page-sub">Your chats about lost items, found items, books and events.</p>
+        </header>
 
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        {status === "loading" || loading ? (
+          <div className="surface divide-y divide-border overflow-hidden">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex items-center gap-3 p-4">
+                <div className="size-11 rounded-full bg-muted animate-pulse" />
+                <div className="flex-1 space-y-2"><div className="h-3.5 w-32 rounded bg-muted animate-pulse" /><div className="h-3 w-56 rounded bg-muted animate-pulse" /></div>
+              </div>
+            ))}
           </div>
         ) : conversations.length === 0 ? (
-          <Card className="p-12 text-center">
-            <MessageSquare className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-foreground mb-2">
-              No messages yet
-            </h3>
-            <p className="text-muted-foreground">
-              Start a conversation by clicking "Send Message" on any listing
-            </p>
-          </Card>
+          <EmptyState icon={MessageSquare} title="No messages yet" text="Tap Message on any post to start a chat with the person who posted it.">
+            <Button asChild><Link href="/search">Browse Lost &amp; Found</Link></Button>
+          </EmptyState>
         ) : (
-          <div className="space-y-3">
+          <ul className="surface divide-y divide-border overflow-hidden">
             {conversations.map((conversation) => {
               const otherUser = getOtherParticipant(conversation);
               const lastMessage = conversation.messages[0];
-
               if (!otherUser) return null;
-
+              const unread = conversation.unreadCount > 0;
               return (
-                <Card
-                  key={conversation.id}
-                  className="p-4 hover:shadow-md transition-all cursor-pointer hover:scale-[1.01]"
-                  onClick={() => {
-                    setSelectedConversation({
-                      id: conversation.id,
-                      receiverId: otherUser.id,
-                      receiverName: otherUser.name || "User",
-                      receiverImage: otherUser.image,
-                      itemType: conversation.itemType,
-                      itemId: conversation.itemId,
-                      itemTitle: getItemTitle(conversation),
-                    });
-                  }}
-                >
-                  <div className="flex items-start gap-4">
-                    <Avatar className="h-12 w-12">
+                <li key={conversation.id} className="group relative">
+                  <button onClick={() => open(conversation, otherUser)} className="flex w-full items-center gap-3 p-4 pr-14 text-left hover:bg-muted/60 transition-colors">
+                    <Avatar className="size-11 shrink-0">
                       {otherUser.image ? (
-                        <img src={otherUser.image} alt={otherUser.name} />
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={otherUser.image} alt="" className="size-full object-cover" />
                       ) : (
-                        <div className="bg-primary text-primary-foreground flex items-center justify-center h-full w-full">
-                          {otherUser.name?.charAt(0).toUpperCase()}
-                        </div>
+                        <div className="grid size-full place-items-center bg-primary text-primary-foreground font-semibold">{otherUser.name?.charAt(0).toUpperCase()}</div>
                       )}
                     </Avatar>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1">
-                        <h3 className="font-semibold text-card-foreground">
-                          {otherUser.name}
-                        </h3>
-                        <div className="flex items-center gap-2">
-                          {conversation.unreadCount > 0 && (
-                            <Badge className="bg-primary text-primary-foreground">
-                              {conversation.unreadCount}
-                            </Badge>
-                          )}
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                            onClick={(e) => handleDeleteConversation(conversation.id, e)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className={`truncate ${unread ? "font-semibold" : "font-medium"} text-foreground`}>{otherUser.name}</p>
+                        {lastMessage && <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(lastMessage.createdAt)}</span>}
                       </div>
-
-                      <p className="text-sm text-muted-foreground mb-1">
-                        {conversation.itemType.replace(/_/g, " ")}
-                      </p>
-
+                      <p className="text-xs text-muted-foreground">{TYPE_LABEL[conversation.itemType] || conversation.itemType.replace(/_/g, " ").toLowerCase()}</p>
                       {lastMessage && (
-                        <div className="flex items-center justify-between">
-                          <p className="text-sm text-muted-foreground truncate flex-1">
-                            {lastMessage.senderId === session?.user?.id && "You: "}
-                            {lastMessage.content}
-                          </p>
-                          <span className="text-xs text-muted-foreground ml-2 whitespace-nowrap">
-                            {format(new Date(lastMessage.createdAt), "d MMM, h:mm a")}
-                          </span>
-                        </div>
+                        <p className={`mt-0.5 truncate text-sm ${unread ? "text-foreground" : "text-muted-foreground"}`}>
+                          {lastMessage.senderId === session?.user?.id && "You: "}{lastMessage.content}
+                        </p>
                       )}
                     </div>
-                  </div>
-                </Card>
+                    {unread && <span className="grid min-w-5 h-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">{conversation.unreadCount}</span>}
+                  </button>
+                  <Button variant="ghost" size="icon" aria-label="Delete conversation"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 size-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
+                    onClick={(e) => handleDeleteConversation(conversation.id, e)}>
+                    <Trash2 className="size-4" />
+                  </Button>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
-      </div>
+      </main>
 
       {selectedConversation && (
         <ChatModal

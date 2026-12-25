@@ -1,5 +1,6 @@
 "use client"
 
+import { Navbar } from "@/components/navbar"
 import { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter, useParams } from "next/navigation"
@@ -221,8 +222,8 @@ export default function EventDetailsPage() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <CalendarDays className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h2 className="text-2xl font-semibold text-gray-700 dark:text-gray-300 mb-2">Event not found</h2>
-          <p className="text-gray-500 dark:text-gray-400 mb-4">The event you're looking for doesn't exist or has been removed.</p>
+          <h2 className="text-2xl font-semibold text-foreground/80 mb-2">Event not found</h2>
+          <p className="text-muted-foreground mb-4">The event you're looking for doesn't exist or has been removed.</p>
           <Link href="/events">
             <Button>Back to Events</Button>
           </Link>
@@ -238,7 +239,8 @@ export default function EventDetailsPage() {
   const eventFull = isEventFull()
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-background">
+      <Navbar />
       <div className="container mx-auto px-4 py-8 max-w-7xl">
         {/* Header */}
         <motion.div
@@ -246,7 +248,7 @@ export default function EventDetailsPage() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-6"
         >
-          <Link href="/events" className="inline-flex items-center text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 mb-4 transition-colors">
+          <Link href="/events" className="inline-flex items-center text-primary hover:text-primary/80 mb-4 transition-colors">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Events
           </Link>
@@ -261,7 +263,7 @@ export default function EventDetailsPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
             >
-              <Card className="shadow-xl border border-gray-200 dark:border-gray-700">
+              <Card className="shadow-sm border border-border">
                 <CardHeader>
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div className="flex-1">
@@ -275,22 +277,22 @@ export default function EventDetailsPage() {
                       
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                         <div className="flex items-center gap-2">
-                          <CalendarDays className="w-5 h-5 text-purple-600" />
+                          <CalendarDays className="w-5 h-5 text-primary" />
                           <span className="font-medium">{formatEventDate(event.date)}</span>
                         </div>
                         
                         <div className="flex items-center gap-2">
-                          <Clock className="w-5 h-5 text-purple-600" />
+                          <Clock className="w-5 h-5 text-primary" />
                           <span className="font-medium">{formatTime(event.time)}</span>
                         </div>
                         
                         <div className="flex items-center gap-2">
-                          <MapPin className="w-5 h-5 text-purple-600" />
+                          <MapPin className="w-5 h-5 text-primary" />
                           <span className="font-medium">{event.venue}</span>
                         </div>
                         
                         <div className="flex items-center gap-2">
-                          <Users className="w-5 h-5 text-purple-600" />
+                          <Users className="w-5 h-5 text-primary" />
                           <span className="font-medium">
                             {event._count.interested} interested
                           </span>
@@ -333,14 +335,14 @@ export default function EventDetailsPage() {
                   <div className="space-y-4">
                     <div>
                       <h3 className="font-semibold mb-2">About this event</h3>
-                      <p className="text-gray-600 dark:text-gray-300 whitespace-pre-wrap">
+                      <p className="text-muted-foreground whitespace-pre-wrap">
                         {event.description}
                       </p>
                     </div>
 
                     <div>
                       <h3 className="font-semibold mb-2">Organized by</h3>
-                      <Badge variant="outline" className="text-purple-600 border-purple-300">
+                      <Badge variant="outline" className="text-primary border-purple-300">
                         {event.clubOrDept}
                       </Badge>
                     </div>
@@ -348,11 +350,11 @@ export default function EventDetailsPage() {
                     {event.contactInfo && (
                       <div>
                         <h3 className="font-semibold mb-2">Contact Information</h3>
-                        <p className="text-gray-600 dark:text-gray-300">{event.contactInfo}</p>
+                        <p className="text-muted-foreground">{event.contactInfo}</p>
                       </div>
                     )}
 
-                    <div className="text-sm text-gray-500 dark:text-gray-400">
+                    <div className="text-sm text-muted-foreground">
                       Event created on {new Date(event.createdAt).toLocaleDateString()}
                     </div>
                   </div>
@@ -383,7 +385,7 @@ export default function EventDetailsPage() {
                     </Avatar>
                     <div>
                       <p className="font-medium">{event.postedBy.name}</p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">{event.postedBy.email}</p>
+                      <p className="text-sm text-muted-foreground">{event.postedBy.email}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -403,8 +405,8 @@ export default function EventDetailsPage() {
                   disabled={eventFull && !event.isInterestedByUser}
                   className={`w-full ${
                     event.isInterestedByUser 
-                      ? "bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
-                      : "bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+                      ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                      : "bg-primary text-primary-foreground hover:bg-primary/90"
                   }`}
                 >
                   <Heart className={`w-4 h-4 mr-2 ${event.isInterestedByUser ? 'fill-current' : ''}`} />
@@ -447,7 +449,7 @@ export default function EventDetailsPage() {
                           </Avatar>
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium truncate">{interest.user.name}</p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                            <p className="text-xs text-muted-foreground">
                               Interested on {new Date(interest.createdAt).toLocaleDateString()}
                             </p>
                           </div>

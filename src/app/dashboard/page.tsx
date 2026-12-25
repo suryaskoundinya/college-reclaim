@@ -1,212 +1,163 @@
 "use client"
 
+import { useEffect, useMemo, useState } from "react"
+import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
-import { motion } from "framer-motion"
+import {
+  PackageSearch, PackageCheck, CheckCircle2, BookOpen, Bell, MessageSquare, UserRound, Plus, ArrowRight, Inbox,
+} from "lucide-react"
 import { Navbar } from "@/components/navbar"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Package, Heart, Calendar, TrendingUp, Sparkles } from "lucide-react"
-import { DashboardSkeleton } from "@/components/ui/enhanced-skeletons"
-import { PageTransition } from "@/components/ui/page-transition"
-import { HoverCard, FadeIn } from "@/components/ui/animated-card"
+import { Footer } from "@/components/footer"
+import { Button } from "@/components/ui/button"
+import { ItemTile, CardGridSkeleton, EmptyState, toItem, type Item } from "@/components/listing"
+import { cn } from "@/lib/utils"
 
-const statCards = [
-  {
-    title: "Lost Items",
-    icon: Package,
-    value: 0,
-    description: "Items you've reported lost",
-    color: "from-red-500 to-pink-500",
-    iconColor: "text-red-600"
-  },
-  {
-    title: "Found Items",
-    icon: Package,
-    value: 0,
-    description: "Items you've reported found",
-    color: "from-green-500 to-emerald-500",
-    iconColor: "text-green-600"
-  },
-  {
-    title: "Matches",
-    icon: Heart,
-    value: 0,
-    description: "Potential matches found",
-    color: "from-pink-500 to-rose-500",
-    iconColor: "text-pink-600"
-  },
-  {
-    title: "Events",
-    icon: Calendar,
-    value: 0,
-    description: "Events you're attending",
-    color: "from-purple-500 to-indigo-500",
-    iconColor: "text-purple-600"
-  }
-]
+type Tab = "all" | "lost" | "found" | "books"
 
 export default function DashboardPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
+  const [items, setItems] = useState<Item[]>([])
+  const [books, setBooks] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [tab, setTab] = useState<Tab>("all")
+  const uid = (session?.user as any)?.id as string | undefined
 
-  if (status === "loading") {
+  useEffect(() => {
+    if (status === "unauthenticated") router.push("/auth/signin")
+  }, [status, router])
+
+  useEffect(() => {
+    if (!uid) return
+    ;(async () => {
+      try {
+        const [l, f, b] = await Promise.all([
+          fetch("/api/lost-items?limit=1000"), fetch("/api/found-items?limit=1000"), fetch("/api/books?limit=1000"),
+        ])
+        const lost = l.ok ? (await l.json()).items || [] : []
+        const found = f.ok ? (await f.json()).items || [] : []
+        const bk = b.ok ? (await b.json()).books || [] : []
+        setItems([
+          ...lost.filter((i: any) => i.user?.id === uid).map((i: any) => toItem(i, "lost")),
+          ...found.filter((i: any) => i.user?.id === uid).map((i: any) => toItem(i, "found")),
+        ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()))
+        setBooks(bk.filter((x: any) => x.owner?.id === uid))
+      } catch (e) {
+        console.error("Error loading dashboard:", e)
+      } finally {
+        setLoading(false)
+      }
+    })()
+  }, [uid])
+
+  const stats = useMemo(() => ([
+    { label: "Lost posts", value: items.filter((i) => i.type === "lost").length, icon: PackageSearch, tone: "tag-lost" },
+    { label: "Found posts", value: items.filter((i) => i.type === "found").length, icon: PackageCheck, tone: "tag-found" },
+    { label: "Returned", value: items.filter((i) => i.status === "RESOLVED").length, icon: CheckCircle2, tone: "bg-accent text-accent-foreground" },
+    { label: "Books listed", value: books.length, icon: BookOpen, tone: "bg-accent text-accent-foreground" },
+  ]), [items, books])
+
+  if (status !== "authenticated") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-violet-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="container mx-auto px-4 py-8">
-          <DashboardSkeleton />
-        </div>
+        <div className="page py-10"><CardGridSkeleton count={4} tall={false} className="grid-cols-2 lg:grid-cols-4" /></div>
       </div>
     )
   }
 
-  if (status === "unauthenticated") {
-    router.push("/auth/signin")
-    return null
-  }
+  const first = session.user?.name?.split(" ")[0] || "there"
+  const shownItems = tab === "lost" || tab === "found" ? items.filter((i) => i.type === tab) : items
 
   return (
-    <PageTransition>
-      <div className="min-h-screen bg-gradient-to-br from-violet-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 relative overflow-hidden">
-        {/* Animated Background */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-violet-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        </div>
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <main className="page">
+        <header className="page-head flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-muted-foreground">Your dashboard</p>
+            <h1 className="page-title mt-1">Hi, {first}</h1>
+            <p className="page-sub">Everything you&apos;ve posted, in one place.</p>
+          </div>
+          <div className="flex gap-2">
+            <Button asChild variant="outline"><Link href="/report/found"><PackageCheck /> Found something</Link></Button>
+            <Button asChild><Link href="/report/lost"><PackageSearch /> Lost something</Link></Button>
+          </div>
+        </header>
 
-        <Navbar />
-        
-        <div className="container mx-auto px-4 py-8 relative z-10">
-          {/* Welcome Header */}
-          <FadeIn delay={0.1}>
-            <div className="mb-8">
-              <motion.h1 
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent mb-2 flex items-center gap-3"
-              >
-                <Sparkles className="h-8 w-8 text-violet-600" />
-                Welcome, {session?.user?.name}!
-              </motion.h1>
-              <p className="text-gray-600 dark:text-gray-400">Here's an overview of your activity</p>
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {stats.map(({ label, value, icon: Icon, tone }) => (
+            <div key={label} className="surface p-4 sm:p-5">
+              <span className={cn("grid size-9 place-items-center rounded-lg", tone)}><Icon className="size-[18px]" /></span>
+              <p className="mt-3 text-2xl sm:text-3xl font-semibold tabular-nums text-foreground">{loading ? "–" : value}</p>
+              <p className="text-sm text-muted-foreground">{label}</p>
             </div>
-          </FadeIn>
+          ))}
+        </section>
 
-          {/* Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            {statCards.map((stat, index) => (
-              <motion.div
-                key={stat.title}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                <HoverCard glowColor="violet">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      {stat.title}
-                    </CardTitle>
-                    <motion.div
-                      whileHover={{ rotate: 360, scale: 1.2 }}
-                      transition={{ duration: 0.5 }}
-                    >
-                      <stat.icon className={`h-5 w-5 ${stat.iconColor}`} />
-                    </motion.div>
-                  </CardHeader>
-                  <CardContent>
-                    <motion.div 
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ delay: 0.2 + index * 0.1, type: "spring" }}
-                      className="text-3xl font-bold bg-gradient-to-r ${stat.color} bg-clip-text text-transparent"
-                    >
-                      {stat.value}
-                    </motion.div>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                      {stat.description}
-                    </p>
-                    
-                    {/* Progress indicator */}
-                    <div className="mt-3 h-1 w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${Math.min(stat.value * 10, 100)}%` }}
-                        transition={{ duration: 1, delay: 0.5 + index * 0.1 }}
-                        className={`h-full bg-gradient-to-r ${stat.color}`}
-                      />
-                    </div>
-                  </CardContent>
-                </HoverCard>
-              </motion.div>
-            ))}
+        <section className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
+          {[
+            { href: "/messages", label: "Messages", icon: MessageSquare },
+            { href: "/notifications", label: "Notifications", icon: Bell },
+            { href: "/profile", label: "Profile", icon: UserRound },
+          ].map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} className="surface p-4 flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-sm font-medium text-foreground hover:bg-muted transition-colors">
+              <Icon className="size-5 text-muted-foreground" /> {label}
+              <ArrowRight className="hidden sm:block ml-auto size-4 text-muted-foreground" />
+            </Link>
+          ))}
+        </section>
+
+        <section className="mt-10">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground">Your posts</h2>
+            <div role="tablist" className="inline-flex h-10 p-1 rounded-xl border border-border bg-card">
+              {([["all", "All"], ["lost", "Lost"], ["found", "Found"], ["books", "Books"]] as const).map(([v, l]) => (
+                <button key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)}
+                  className={cn("px-3 rounded-lg text-sm font-medium transition-colors", tab === v ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+                  {l}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Quick Actions Card */}
-          <FadeIn delay={0.4}>
-            <HoverCard>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-gray-900 dark:text-gray-100">
-                  <TrendingUp className="h-5 w-5 text-violet-600" />
-                  Quick Actions
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.5 }}
-                  className="p-4 bg-gradient-to-r from-violet-50 to-purple-50 dark:from-violet-900/20 dark:to-purple-900/20 rounded-lg border border-violet-200 dark:border-violet-800"
-                >
-                  <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                    Your dashboard is ready! Start reporting lost or found items to see your activity statistics and matches here.
-                  </p>
-                </motion.div>
-                
-                {/* Action Buttons */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                  <motion.a
-                    href="/report/lost"
-                    whileHover={{ scale: 1.02, y: -2 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="block"
-                  >
-                    <div className="p-4 bg-gradient-to-br from-red-50 to-pink-50 dark:from-red-900/20 dark:to-pink-900/20 rounded-lg border border-red-200 dark:border-red-800 hover:shadow-lg transition-all cursor-pointer">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/40 flex items-center justify-center">
-                          <Package className="h-5 w-5 text-red-600 dark:text-red-400" />
-                        </div>
-                        <div>
-                          <h4 className="font-semibold text-gray-900 dark:text-gray-100">Report Lost Item</h4>
-                          <p className="text-xs text-gray-600 dark:text-gray-400">Can't find something?</p>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.a>
-
-                  <motion.a
-                    href="/report/found"
-                    whileHover={{ scale: 1.02, y: -2 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="block"
-                  >
-                    <div className="p-4 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-lg border border-green-200 dark:border-green-800 hover:shadow-lg transition-all cursor-pointer">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/40 flex items-center justify-center">
-                          <Package className="h-5 w-5 text-green-600 dark:text-green-400" />
-                        </div>
-                        <div>
-                          <h4 className="font-semibold text-gray-900 dark:text-gray-100">Report Found Item</h4>
-                          <p className="text-xs text-gray-600 dark:text-gray-400">Found something?</p>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.a>
-                </div>
-              </CardContent>
-            </HoverCard>
-          </FadeIn>
-        </div>
-      </div>
-    </PageTransition>
+          {loading ? (
+            <CardGridSkeleton count={4} tall={false} className="grid-cols-2 lg:grid-cols-4" />
+          ) : tab === "books" ? (
+            books.length === 0 ? (
+              <EmptyState icon={BookOpen} title="You haven't listed any books" text="Sell or rent textbooks you no longer need.">
+                <Button asChild><Link href="/books/new"><Plus /> List a book</Link></Button>
+              </EmptyState>
+            ) : (
+              <ul className="surface divide-y divide-border overflow-hidden">
+                {books.map((b) => (
+                  <li key={b.id}>
+                    <Link href={`/books/${b.id}`} className="flex items-center gap-4 p-4 hover:bg-muted/60">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><BookOpen className="size-5" /></span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block font-medium text-foreground truncate">{b.title}</span>
+                        <span className="block text-sm text-muted-foreground truncate">₹{b.priceOrRent}{b.type === "RENT" ? " / month" : ""} · {b._count?.requests || 0} requests</span>
+                      </span>
+                      <ArrowRight className="size-4 text-muted-foreground" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )
+          ) : shownItems.length === 0 ? (
+            <EmptyState icon={Inbox} title="Nothing posted yet" text="When you report a lost or found item, it shows up here.">
+              <Button asChild variant="outline"><Link href="/report/found">Report a found item</Link></Button>
+              <Button asChild><Link href="/report/lost">Report a lost item</Link></Button>
+            </EmptyState>
+          ) : (
+            <div className="grid gap-3 sm:gap-5 grid-cols-2 lg:grid-cols-4">
+              {shownItems.map((item) => <ItemTile key={`${item.type}-${item.id}`} item={item} href={`/search?q=${encodeURIComponent(item.title)}`} />)}
+            </div>
+          )}
+        </section>
+      </main>
+      <Footer />
+    </div>
   )
 }

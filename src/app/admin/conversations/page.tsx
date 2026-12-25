@@ -1,5 +1,6 @@
 "use client";
 
+import { Navbar } from "@/components/navbar"
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -89,7 +90,7 @@ export default function AdminConversationsPage() {
 
   if (status === "loading" || loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
       </div>
     );
@@ -97,7 +98,7 @@ export default function AdminConversationsPage() {
 
   if (selectedConversation) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 py-8">
+      <div className="min-h-screen bg-background py-8">
         <div className="max-w-4xl mx-auto px-4">
           <Button
             variant="ghost"
@@ -109,8 +110,8 @@ export default function AdminConversationsPage() {
 
           <Card className="p-6 dark:bg-gray-900 dark:border-gray-800">
             <div className="mb-6">
-              <h2 className="text-2xl font-bold mb-2 text-gray-900 dark:text-white">Conversation Details</h2>
-              <div className="grid grid-cols-2 gap-4 text-sm text-gray-700 dark:text-gray-300">
+              <h2 className="text-2xl font-bold mb-2 text-foreground">Conversation Details</h2>
+              <div className="grid grid-cols-2 gap-4 text-sm text-foreground/80">
                 <div>
                   <span className="font-semibold">Type:</span>{" "}
                   {selectedConversation.itemType.replace(/_/g, " ")}
@@ -125,10 +126,10 @@ export default function AdminConversationsPage() {
             </div>
 
             <div className="mb-6">
-              <h3 className="font-semibold mb-3 text-gray-900 dark:text-white">Participants</h3>
+              <h3 className="font-semibold mb-3 text-foreground">Participants</h3>
               <div className="space-y-2">
                 {selectedConversation.participants.map((participant) => (
-                  <div key={participant.user.id} className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded">
+                  <div key={participant.user.id} className="flex items-center gap-3 p-3 bg-muted rounded">
                     <Avatar className="h-10 w-10">
                       {participant.user.image ? (
                         <img src={participant.user.image} alt={participant.user.name} />
@@ -139,8 +140,8 @@ export default function AdminConversationsPage() {
                       )}
                     </Avatar>
                     <div>
-                      <p className="font-semibold text-gray-900 dark:text-white">{participant.user.name}</p>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">{participant.user.email}</p>
+                      <p className="font-semibold text-foreground">{participant.user.name}</p>
+                      <p className="text-sm text-muted-foreground">{participant.user.email}</p>
                       <Badge variant="outline" className="mt-1">
                         {participant.user.role}
                       </Badge>
@@ -152,8 +153,8 @@ export default function AdminConversationsPage() {
 
             {selectedConversation.itemDetails && (
               <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-950 rounded">
-                <h3 className="font-semibold mb-2 text-gray-900 dark:text-white">Related Item</h3>
-                <p className="text-sm text-gray-700 dark:text-gray-300">
+                <h3 className="font-semibold mb-2 text-foreground">Related Item</h3>
+                <p className="text-sm text-foreground/80">
                   <strong>Title:</strong>{" "}
                   {selectedConversation.itemDetails.title}
                 </p>
@@ -161,7 +162,7 @@ export default function AdminConversationsPage() {
             )}
 
             <div>
-              <h3 className="font-semibold mb-3 text-gray-900 dark:text-white">
+              <h3 className="font-semibold mb-3 text-foreground">
                 Messages ({selectedConversation.messages.length})
               </h3>
               <div className="space-y-3 max-h-96 overflow-y-auto">
@@ -171,7 +172,7 @@ export default function AdminConversationsPage() {
                   )?.user;
 
                   return (
-                    <div key={message.id} className="p-3 bg-gray-50 dark:bg-gray-800 rounded">
+                    <div key={message.id} className="p-3 bg-muted rounded">
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                           <Avatar className="h-6 w-6">
@@ -183,17 +184,17 @@ export default function AdminConversationsPage() {
                               </div>
                             )}
                           </Avatar>
-                          <span className="font-semibold text-sm text-gray-900 dark:text-white">
+                          <span className="font-semibold text-sm text-foreground">
                             {sender?.name}
                           </span>
                         </div>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                        <span className="text-xs text-muted-foreground">
                           {formatDistanceToNow(new Date(message.createdAt), {
                             addSuffix: true,
                           })}
                         </span>
                       </div>
-                      <p className="text-sm whitespace-pre-wrap text-gray-700 dark:text-gray-300">
+                      <p className="text-sm whitespace-pre-wrap text-foreground/80">
                         {message.content}
                       </p>
                       {!message.read && (
@@ -213,13 +214,15 @@ export default function AdminConversationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 py-8">
+    <div className="min-h-screen bg-background pb-8">
+      <Navbar />
+      <div className="h-6 sm:h-8" />
       <div className="max-w-6xl mx-auto px-4">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-3xl font-bold text-foreground">
             Chat Monitoring Dashboard
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-1">
+          <p className="text-muted-foreground mt-1">
             View and monitor all user conversations
           </p>
         </div>
@@ -227,10 +230,10 @@ export default function AdminConversationsPage() {
         {conversations.length === 0 ? (
           <Card className="p-12 text-center dark:bg-gray-900 dark:border-gray-800">
             <MessageSquare className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+            <h3 className="text-xl font-semibold text-foreground mb-2">
               No conversations yet
             </h3>
-            <p className="text-gray-600 dark:text-gray-400">
+            <p className="text-muted-foreground">
               User conversations will appear here
             </p>
           </Card>
@@ -243,7 +246,7 @@ export default function AdminConversationsPage() {
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-3">
                         <Badge>{conversation.itemType.replace(/_/g, " ")}</Badge>
-                        <span className="text-sm text-gray-500 dark:text-gray-400">
+                        <span className="text-sm text-muted-foreground">
                           {conversation.messageCount} messages
                         </span>
                         <span className="text-sm text-gray-400 dark:text-gray-500">
@@ -270,10 +273,10 @@ export default function AdminConversationsPage() {
                               )}
                             </Avatar>
                             <div>
-                              <p className="text-sm font-medium text-gray-900 dark:text-white">
+                              <p className="text-sm font-medium text-foreground">
                                 {participant.user.name}
                               </p>
-                              <p className="text-xs text-gray-500 dark:text-gray-400">
+                              <p className="text-xs text-muted-foreground">
                                 {participant.user.role}
                               </p>
                             </div>
@@ -282,7 +285,7 @@ export default function AdminConversationsPage() {
                       </div>
 
                       {conversation.itemDetails && (
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                        <p className="text-sm text-muted-foreground">
                           <strong>Item:</strong> {conversation.itemDetails.title}
                         </p>
                       )}
@@ -312,7 +315,7 @@ export default function AdminConversationsPage() {
                   <ChevronLeft className="h-4 w-4" />
                   Previous
                 </Button>
-                <span className="text-sm text-gray-600 dark:text-gray-400">
+                <span className="text-sm text-muted-foreground">
                   Page {page} of {totalPages}
                 </span>
                 <Button

@@ -1,85 +1,57 @@
 "use client"
 
-import { useSession } from "next-auth/react"
+import { useEffect, useState } from "react"
+import Link from "next/link"
+import { useSession, signOut } from "next-auth/react"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
-import { motion } from "framer-motion"
+import { toast } from "sonner"
+import {
+  Mail, UserRound, Shield, Pencil, LayoutDashboard, Bell, MessageSquare, LogOut, ChevronRight, Users,
+} from "lucide-react"
 import { Navbar } from "@/components/navbar"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { User, Mail, Shield, Edit2, Check, X, Sparkles, Info } from "lucide-react"
-import { toast } from "sonner"
-import { ProfileSkeleton } from "@/components/ui/enhanced-skeletons"
-import { PageTransition } from "@/components/ui/page-transition"
-import { HoverCard, FadeIn } from "@/components/ui/animated-card"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Skeleton } from "@/components/ui/skeleton"
+import { trackLogout } from "@/lib/session-tracking"
+
+const ROLE_LABEL: Record<string, string> = { ADMIN: "Admin", COORDINATOR: "Coordinator", USER: "Student" }
 
 export default function ProfilePage() {
   const { data: session, status, update } = useSession()
   const router = useRouter()
   const [isEditing, setIsEditing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
-  const [formData, setFormData] = useState({
-    name: session?.user?.name || "",
-    email: session?.user?.email || "",
-  })
+  const [formData, setFormData] = useState({ name: "", email: "" })
 
-  // Update form data when session loads
-  useState(() => {
-    if (session?.user) {
-      setFormData({
-        name: session.user.name || "",
-        email: session.user.email || "",
-      })
-    }
-  })
+  useEffect(() => {
+    if (status === "unauthenticated") router.push("/auth/signin")
+  }, [status, router])
+
+  useEffect(() => {
+    if (session?.user) setFormData({ name: session.user.name || "", email: session.user.email || "" })
+  }, [session?.user])
 
   const handleSave = async () => {
-    // Validate inputs
-    if (!formData.name.trim()) {
-      toast.error("Name cannot be empty")
-      return
-    }
-
-    if (!formData.email.trim() || !formData.email.includes("@")) {
-      toast.error("Please enter a valid email address")
-      return
-    }
-
+    if (!formData.name.trim()) return toast.error("Name cannot be empty")
+    if (!formData.email.trim() || !formData.email.includes("@")) return toast.error("Please enter a valid email address")
     setIsSaving(true)
     try {
       const response = await fetch("/api/user/profile", {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       })
-
       if (!response.ok) {
         const error = await response.json()
         throw new Error(error.error || "Failed to update profile")
       }
-
       const data = await response.json()
-      
-      // Update the session with new data
-      await update({
-        ...session,
-        user: {
-          ...session?.user,
-          name: data.user.name,
-          email: data.user.email,
-        },
-      })
-
-      toast.success("Profile updated successfully!")
+      await update({ ...session, user: { ...session?.user, name: data.user.name, email: data.user.email } })
+      toast.success("Profile updated")
       setIsEditing(false)
     } catch (error) {
-      console.error("Error updating profile:", error)
       toast.error(error instanceof Error ? error.message : "Failed to update profile")
     } finally {
       setIsSaving(false)
@@ -87,252 +59,113 @@ export default function ProfilePage() {
   }
 
   const handleCancel = () => {
-    setFormData({
-      name: session?.user?.name || "",
-      email: session?.user?.email || "",
-    })
+    setFormData({ name: session?.user?.name || "", email: session?.user?.email || "" })
     setIsEditing(false)
   }
 
-  if (status === "loading") {
+  const handleLogout = async () => {
+    await trackLogout()
+    await signOut({ callbackUrl: "/" })
+  }
+
+  if (status !== "authenticated") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-violet-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="container mx-auto px-4 py-8">
-          <ProfileSkeleton />
+        <div className="page max-w-2xl py-10 space-y-4">
+          <Skeleton className="h-28 w-full rounded-2xl" />
+          <Skeleton className="h-48 w-full rounded-2xl" />
         </div>
       </div>
     )
   }
 
-  if (status === "unauthenticated") {
-    router.push("/auth/signin")
-    return null
-  }
+  const role = (session.user as any)?.role || "USER"
+  const initial = session.user?.name?.charAt(0) || session.user?.email?.charAt(0) || "U"
+  const links = [
+    { href: "/dashboard", label: "My dashboard", sub: "Your posts and books", icon: LayoutDashboard },
+    { href: "/notifications", label: "Notifications", sub: "Updates about your posts", icon: Bell },
+    { href: "/messages", label: "Messages", sub: "Chats with other students", icon: MessageSquare },
+    ...(role === "ADMIN" ? [{ href: "/admin", label: "Admin panel", sub: "Manage posts and coordinators", icon: Shield }] : []),
+    ...(role === "COORDINATOR" ? [{ href: "/coordinator", label: "Coordinator dashboard", sub: "Your club's events", icon: Users }] : []),
+  ]
 
   return (
-    <PageTransition>
-      <TooltipProvider>
-        <div className="min-h-screen bg-gradient-to-br from-violet-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 relative overflow-hidden">
-          {/* Animated Background */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-violet-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-            <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <main className="page max-w-2xl py-8 sm:py-10 space-y-5">
+        <section className="surface p-5 sm:p-6 flex items-center gap-4">
+          <Avatar className="size-16 sm:size-20">
+            <AvatarImage src={session.user?.image || ""} alt="" />
+            <AvatarFallback className="bg-primary text-primary-foreground text-2xl font-semibold">{initial.toUpperCase()}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground truncate">{session.user?.name || "Your profile"}</h1>
+            <p className="text-sm text-muted-foreground truncate">{session.user?.email}</p>
+            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-accent-foreground">
+              <Shield className="size-3" /> {ROLE_LABEL[role] || role}
+            </span>
           </div>
+        </section>
 
-          <Navbar />
-          
-          <div className="container mx-auto px-4 py-8 max-w-3xl relative z-10">
-            {/* Header */}
-            <FadeIn delay={0.1}>
-              <div className="flex items-center justify-between mb-6">
-                <motion.h1 
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent flex items-center gap-3"
-                >
-                  <Sparkles className="h-8 w-8 text-violet-600" />
-                  Profile
-                </motion.h1>
-                {!isEditing && (
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <Button
-                      onClick={() => setIsEditing(true)}
-                      variant="outline"
-                      size="sm"
-                      className="border-violet-200 text-violet-700 hover:bg-violet-50 dark:border-violet-800 dark:text-violet-400 shadow-md"
-                    >
-                      <Edit2 className="h-4 w-4 mr-2" />
-                      Edit Profile
-                    </Button>
-                  </motion.div>
-                )}
-              </div>
-            </FadeIn>
-
-            {/* Profile Card */}
-            <FadeIn delay={0.2}>
-              <HoverCard glowColor="violet">
-                <CardHeader>
-                  <div className="flex items-center space-x-4">
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ type: "spring", delay: 0.3 }}
-                    >
-                      <Avatar className="h-20 w-20 ring-4 ring-violet-200 dark:ring-violet-800">
-                        <AvatarImage src={session?.user?.image || ""} alt="User" />
-                        <AvatarFallback className="bg-gradient-to-br from-violet-500 to-indigo-500 text-white text-2xl">
-                          {session?.user?.name?.charAt(0) || session?.user?.email?.charAt(0) || "U"}
-                        </AvatarFallback>
-                      </Avatar>
-                    </motion.div>
-                    <div>
-                      <CardTitle className="text-2xl text-gray-900 dark:text-gray-100">
-                        {session?.user?.name || "User"}
-                      </CardTitle>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="px-2 py-1 text-xs font-semibold rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400">
-                          {session?.user?.role || "USER"}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  {isEditing ? (
-                    <>
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="space-y-2"
-                      >
-                        <Label htmlFor="name" className="text-gray-700 dark:text-gray-300">
-                          Name
-                        </Label>
-                        <Input
-                          id="name"
-                          value={formData.name}
-                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                          placeholder="Enter your name"
-                          className="dark:bg-gray-900 border-gray-300 dark:border-gray-700 focus:ring-2 focus:ring-violet-500"
-                        />
-                      </motion.div>
-
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1 }}
-                        className="space-y-2"
-                      >
-                        <div className="flex items-center gap-2">
-                          <Label htmlFor="email" className="text-gray-700 dark:text-gray-300">
-                            Email
-                          </Label>
-                          <Tooltip>
-                            <TooltipTrigger>
-                              <Info className="h-4 w-4 text-gray-400" />
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>Changing email requires verification</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </div>
-                        <Input
-                          id="email"
-                          type="email"
-                          value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          placeholder="Enter your email"
-                          className="dark:bg-gray-900 border-gray-300 dark:border-gray-700 focus:ring-2 focus:ring-violet-500"
-                        />
-                      </motion.div>
-
-                      <motion.div 
-                        className="flex gap-3 pt-4"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.2 }}
-                      >
-                        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="flex-1">
-                          <Button
-                            onClick={handleSave}
-                            disabled={isSaving}
-                            className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 shadow-lg"
-                          >
-                            {isSaving ? (
-                              "Saving..."
-                            ) : (
-                              <>
-                                <Check className="h-4 w-4 mr-2" />
-                                Save Changes
-                              </>
-                            )}
-                          </Button>
-                        </motion.div>
-                        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="flex-1">
-                          <Button
-                            onClick={handleCancel}
-                            disabled={isSaving}
-                            variant="outline"
-                            className="w-full"
-                          >
-                            <X className="h-4 w-4 mr-2" />
-                            Cancel
-                          </Button>
-                        </motion.div>
-                      </motion.div>
-                    </>
-                  ) : (
-                    <>
-                      <motion.div 
-                        className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
-                        whileHover={{ x: 4 }}
-                      >
-                        <div className="w-10 h-10 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
-                          <Mail className="h-5 w-5 text-violet-600 dark:text-violet-400" />
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-sm text-gray-500 dark:text-gray-400">Email</p>
-                          <p className="font-medium dark:text-gray-200">{session?.user?.email}</p>
-                        </div>
-                      </motion.div>
-
-                      <motion.div 
-                        className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
-                        whileHover={{ x: 4 }}
-                      >
-                        <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                          <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-sm text-gray-500 dark:text-gray-400">Name</p>
-                          <p className="font-medium dark:text-gray-200">{session?.user?.name || "Not set"}</p>
-                        </div>
-                      </motion.div>
-
-                      <motion.div 
-                        className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
-                        whileHover={{ x: 4 }}
-                      >
-                        <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                          <Shield className="h-5 w-5 text-green-600 dark:text-green-400" />
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-sm text-gray-500 dark:text-gray-400">Role</p>
-                          <p className="font-medium dark:text-gray-200">{session?.user?.role || "USER"}</p>
-                        </div>
-                      </motion.div>
-                    </>
-                  )}
-                </CardContent>
-              </HoverCard>
-            </FadeIn>
-
-            {/* About Card */}
+        <section className="surface p-5 sm:p-6">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold text-foreground">Your details</h2>
             {!isEditing && (
-              <FadeIn delay={0.4}>
-                <HoverCard glowColor="blue" className="mt-6">
-                  <CardHeader>
-                    <CardTitle className="text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                      <Info className="h-5 w-5 text-blue-600" />
-                      About
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-                      Manage your profile settings and personal information. Keep your details up to date for better communication within the college community.
-                    </p>
-                  </CardContent>
-                </HoverCard>
-              </FadeIn>
+              <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}><Pencil /> Edit</Button>
             )}
           </div>
-        </div>
-      </TooltipProvider>
-    </PageTransition>
+
+          {isEditing ? (
+            <div className="mt-5 space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="name">Name</Label>
+                <Input id="name" className="h-11" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" className="h-11" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
+                <p className="text-xs text-muted-foreground">Changing your email may need you to verify it again.</p>
+              </div>
+              <div className="flex gap-3 pt-1">
+                <Button onClick={handleSave} disabled={isSaving} className="flex-1">{isSaving ? "Saving…" : "Save changes"}</Button>
+                <Button onClick={handleCancel} disabled={isSaving} variant="outline" className="flex-1">Cancel</Button>
+              </div>
+            </div>
+          ) : (
+            <dl className="mt-4 divide-y divide-border">
+              {[
+                { icon: UserRound, label: "Name", value: session.user?.name || "Not set" },
+                { icon: Mail, label: "Email", value: session.user?.email },
+                { icon: Shield, label: "Account type", value: ROLE_LABEL[role] || role },
+              ].map(({ icon: Icon, label, value }) => (
+                <div key={label} className="flex items-center gap-3 py-3">
+                  <Icon className="size-4 text-muted-foreground shrink-0" />
+                  <dt className="w-28 shrink-0 text-sm text-muted-foreground">{label}</dt>
+                  <dd className="min-w-0 truncate text-sm font-medium text-foreground">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </section>
+
+        <nav className="surface overflow-hidden divide-y divide-border" aria-label="Shortcuts">
+          {links.map(({ href, label, sub, icon: Icon }) => (
+            <Link key={href} href={href} className="flex items-center gap-3 p-4 hover:bg-muted/60 transition-colors">
+              <span className="grid size-9 place-items-center rounded-lg bg-muted text-muted-foreground"><Icon className="size-[18px]" /></span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-sm font-medium text-foreground">{label}</span>
+                <span className="block text-xs text-muted-foreground">{sub}</span>
+              </span>
+              <ChevronRight className="size-4 text-muted-foreground" />
+            </Link>
+          ))}
+        </nav>
+
+        <Button variant="outline" onClick={handleLogout} className="w-full h-11 text-destructive hover:text-destructive">
+          <LogOut /> Log out
+        </Button>
+      </main>
+    </div>
   )
 }

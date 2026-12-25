@@ -169,7 +169,7 @@ export function ChatModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999] p-4" style={{ isolation: 'isolate' }}>
-      <div className="bg-card text-card-foreground rounded-lg w-full max-w-2xl flex flex-col max-h-[90vh] shadow-2xl">
+      <div className="bg-card text-card-foreground rounded-lg w-full max-w-2xl flex flex-col max-h-[90vh] shadow-sm">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-border bg-card">
           <div className="flex items-center gap-3">

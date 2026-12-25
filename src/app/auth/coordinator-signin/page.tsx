@@ -60,7 +60,7 @@ export default function CoordinatorSignIn() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-950 dark:to-gray-900 flex items-center justify-center p-4 transition-colors duration-300">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <motion.div 
           className="mb-8"
@@ -79,20 +79,20 @@ export default function CoordinatorSignIn() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
         >
-          <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-2xl border-2 border-blue-200 dark:border-blue-900/50 transition-colors duration-300">
+          <Card className="bg-card shadow-sm border border-border">
             <CardHeader className="text-center">
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="w-16 h-16 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg"
+                className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg"
               >
                 <Users className="text-white w-8 h-8" />
               </motion.div>
-              <CardTitle className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              <CardTitle className="text-2xl md:text-3xl font-bold text-foreground">
                 Coordinator Access
               </CardTitle>
-              <p className="text-gray-600 dark:text-gray-300 mt-2 transition-colors duration-300">
+              <p className="text-muted-foreground mt-2">
                 Sign in to manage events and activities
               </p>
             </CardHeader>
@@ -106,7 +106,7 @@ export default function CoordinatorSignIn() {
 
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="text-sm font-medium text-gray-700 dark:text-gray-300 transition-colors duration-300">
+                  <Label htmlFor="email" className="text-sm font-medium text-foreground/80">
                     Coordinator Email
                   </Label>
                   <div className="relative">
@@ -124,7 +124,7 @@ export default function CoordinatorSignIn() {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="password" className="text-sm font-medium text-gray-700 dark:text-gray-300 transition-colors duration-300">
+                  <Label htmlFor="password" className="text-sm font-medium text-foreground/80">
                     Password
                   </Label>
                   <div className="relative">
@@ -165,7 +165,7 @@ export default function CoordinatorSignIn() {
 
                 <Button 
                   type="submit" 
-                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 h-11 font-semibold shadow-lg" 
+                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-11 font-semibold shadow-lg" 
                   disabled={isLoading}
                 >
                   {isLoading ? (
@@ -191,9 +191,9 @@ export default function CoordinatorSignIn() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
         >
-          <Card className="bg-indigo-50/80 dark:bg-indigo-900/20 backdrop-blur-sm border border-indigo-200/50 dark:border-indigo-700/50 transition-colors duration-300">
+          <Card className="bg-indigo-50/80 dark:bg-indigo-900/20 backdrop-blur-sm border border-indigo-200/50 dark:border-indigo-700/50">
             <CardContent className="p-4">
-              <div className="text-center text-sm text-indigo-800 dark:text-indigo-200 transition-colors duration-300">
+              <div className="text-center text-sm text-indigo-800 dark:text-indigo-200">
                 <p className="font-medium">Need Coordinator Access?</p>
                 <p className="text-xs mt-1 mb-3">
                   Submit a request to become a coordinator

@@ -1,5 +1,6 @@
 "use client";
 
+import { Navbar } from "@/components/navbar"
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -83,49 +84,22 @@ export default function CoordinatorDashboard() {
 
   if (status === "loading" || isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-950 dark:to-gray-900 flex flex-col items-center justify-center">
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center">
         <Loading size="lg" />
-        <p className="text-gray-600 dark:text-gray-400 mt-4 text-lg font-medium">Loading dashboard...</p>
+        <p className="text-muted-foreground mt-4 text-lg font-medium">Loading dashboard...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-950 dark:to-gray-900">
-      {/* Header */}
-      <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
-                <Users className="text-white w-6 h-6" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-                  Coordinator Dashboard
-                </h1>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {session?.user?.name || session?.user?.email}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Link href="/">
-                <Button variant="ghost" size="sm">
-                  <Home className="w-4 h-4 mr-2" />
-                  Home
-                </Button>
-              </Link>
-              <Button variant="ghost" size="sm" onClick={() => router.push("/auth/signin")}>
-                <LogOut className="w-4 h-4 mr-2" />
-                Sign Out
-              </Button>
-            </div>
-          </div>
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <div className="page py-8">
+        <div className="mb-6">
+          <p className="inline-flex items-center gap-1.5 text-sm font-medium text-primary"><Users className="size-4" /> Coordinator</p>
+          <h1 className="page-title mt-1">Coordinator dashboard</h1>
+          <p className="page-sub">Signed in as {session?.user?.name || session?.user?.email}. Create and manage your club&apos;s events.</p>
         </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <motion.div
@@ -137,12 +111,12 @@ export default function CoordinatorDashboard() {
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Total Events</p>
-                    <p className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+                    <p className="text-sm text-muted-foreground">Total Events</p>
+                    <p className="text-3xl font-bold text-foreground">
                       {events.length}
                     </p>
                   </div>
-                  <Calendar className="w-10 h-10 text-blue-600" />
+                  <Calendar className="w-10 h-10 text-primary" />
                 </div>
               </CardContent>
             </Card>
@@ -157,8 +131,8 @@ export default function CoordinatorDashboard() {
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Active Events</p>
-                    <p className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+                    <p className="text-sm text-muted-foreground">Active Events</p>
+                    <p className="text-3xl font-bold text-foreground">
                       {events.filter(e => new Date(e.date) >= new Date()).length}
                     </p>
                   </div>
@@ -177,12 +151,12 @@ export default function CoordinatorDashboard() {
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Total Interest</p>
-                    <p className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+                    <p className="text-sm text-muted-foreground">Total Interest</p>
+                    <p className="text-3xl font-bold text-foreground">
                       {events.reduce((acc, e) => acc + (e._count?.interested || 0), 0)}
                     </p>
                   </div>
-                  <TrendingUp className="w-10 h-10 text-purple-600" />
+                  <TrendingUp className="w-10 h-10 text-primary" />
                 </div>
               </CardContent>
             </Card>
@@ -197,7 +171,7 @@ export default function CoordinatorDashboard() {
           className="mb-6"
         >
           <Link href="/coordinator/create-event">
-            <Button className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700">
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
               <Plus className="w-4 h-4 mr-2" />
               Create New Event
             </Button>
@@ -218,7 +192,7 @@ export default function CoordinatorDashboard() {
               {events.length === 0 ? (
                 <div className="text-center py-12">
                   <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600 dark:text-gray-400 mb-4">
+                  <p className="text-muted-foreground mb-4">
                     No events created yet
                   </p>
                   <Link href="/coordinator/create-event">
@@ -233,17 +207,17 @@ export default function CoordinatorDashboard() {
                   {events.map((event: any) => (
                     <div
                       key={event.id}
-                      className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                      className="p-4 border border-border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
-                          <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                          <h3 className="font-semibold text-foreground mb-1">
                             {event.title}
                           </h3>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                          <p className="text-sm text-muted-foreground mb-2">
                             {event.description}
                           </p>
-                          <div className="flex items-center space-x-4 text-xs text-gray-500 dark:text-gray-500">
+                          <div className="flex items-center space-x-4 text-xs text-muted-foreground">
                             <span>📅 {new Date(event.date).toLocaleDateString()}</span>
                             <span>🕐 {event.time}</span>
                             <span>📍 {event.venue}</span>

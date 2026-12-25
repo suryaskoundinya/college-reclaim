@@ -115,7 +115,7 @@ export function ImagePreviewModal({ src, alt, isOpen, onClose }: ImagePreviewMod
               <img
                 src={src}
                 alt={alt}
-                className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl pointer-events-auto"
+                className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-sm pointer-events-auto"
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
                 draggable={false}

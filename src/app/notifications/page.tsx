@@ -4,10 +4,9 @@ import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Navbar } from "@/components/navbar"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { EmptyState, timeAgo } from "@/components/listing"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Bell, Check, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Bell } from "lucide-react"
 
 interface Notification {
   id: string
@@ -67,9 +66,9 @@ export default function NotificationsPage() {
 
   if (status === "loading" || loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-violet-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="container mx-auto px-4 py-8 max-w-2xl">
+        <div className="page max-w-2xl py-10">
           <Skeleton className="h-10 w-48 mb-6" />
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-24 mb-4" />
@@ -85,49 +84,34 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-background">
       <Navbar />
-      <div className="container mx-auto px-4 py-8 max-w-2xl">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent">
-            Notifications
-          </h1>
-          <Bell className="h-6 w-6 text-violet-600" />
-        </div>
+      <main className="page max-w-2xl pb-12">
+        <header className="page-head">
+          <h1 className="page-title">Notifications</h1>
+          <p className="page-sub">Updates about your posts, messages and campus news.</p>
+        </header>
 
         {notifications.length === 0 ? (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <Bell className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-              <p className="text-gray-600 dark:text-gray-400">No notifications yet</p>
-              <p className="text-sm text-gray-500 dark:text-gray-500 mt-2">
-                We'll notify you when there are updates on your items
-              </p>
-            </CardContent>
-          </Card>
+          <EmptyState icon={Bell} title="You're all caught up" text="We'll let you know when there's news about your items." />
         ) : (
-          <div className="space-y-4">
-            {notifications.map((notification) => (
-              <Card key={notification.id}>
-                <CardContent className="py-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-1">{notification.title}</h3>
-                      <p className="text-gray-700 dark:text-gray-300 text-sm">{notification.message}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                        {new Date(notification.createdAt).toLocaleDateString()} {new Date(notification.createdAt).toLocaleTimeString()}
-                      </p>
-                    </div>
-                    {!notification.read && (
-                      <div className="h-2 w-2 bg-violet-600 rounded-full ml-2 mt-1"></div>
-                    )}
+          <ul className="surface divide-y divide-border overflow-hidden">
+            {notifications.map((n) => (
+              <li key={n.id} className={`flex gap-3 p-4 ${n.read ? "" : "bg-accent/40"}`}>
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><Bell className="size-4" /></span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-medium text-foreground">{n.title}</p>
+                    <time className="shrink-0 text-xs text-muted-foreground" title={new Date(n.createdAt).toLocaleString("en-IN")}>{timeAgo(n.createdAt)}</time>
                   </div>
-                </CardContent>
-              </Card>
+                  <p className="mt-0.5 text-sm text-muted-foreground whitespace-pre-line">{n.message}</p>
+                </div>
+                {!n.read && <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" aria-label="New" />}
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </div>
+      </main>
     </div>
   )
 }

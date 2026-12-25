@@ -107,7 +107,7 @@ export function CoffeeModal({ isOpen, onClose }: CoffeeModalProps) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: 0.2 }}
-          className="relative w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden"
+          className="relative w-full max-w-md bg-card rounded-2xl shadow-sm overflow-hidden"
         >
           {/* Close button */}
           <button
@@ -115,7 +115,7 @@ export function CoffeeModal({ isOpen, onClose }: CoffeeModalProps) {
             className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             aria-label="Close"
           >
-            <X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+            <X className="w-5 h-5 text-muted-foreground" />
           </button>
 
           {/* Header with gradient */}
@@ -140,7 +140,7 @@ export function CoffeeModal({ isOpen, onClose }: CoffeeModalProps) {
           <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
             {/* Preset Amount Selection */}
             <div className="space-y-3">
-              <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 text-center">
+              <p className="text-sm font-semibold text-foreground/80 text-center">
                 Choose Amount
               </p>
               <div className="grid grid-cols-4 gap-2">
@@ -152,7 +152,7 @@ export function CoffeeModal({ isOpen, onClose }: CoffeeModalProps) {
                       py-3 px-2 rounded-lg font-semibold text-sm sm:text-base transition-all duration-200
                       ${selectedAmount === amount
                         ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg scale-105'
-                        : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                        : 'bg-muted text-foreground/80 hover:bg-gray-200 dark:hover:bg-gray-600'
                       }
                     `}
                   >
@@ -167,25 +167,25 @@ export function CoffeeModal({ isOpen, onClose }: CoffeeModalProps) {
               <div className="space-y-4">
                 <Button
                   onClick={() => handlePayment(selectedAmount)}
-                  className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white py-6 text-lg font-bold rounded-xl shadow-lg hover:shadow-xl active:scale-95 transition-all duration-200"
+                  className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white py-6 text-lg font-bold rounded-xl shadow-lg hover:shadow-sm active:scale-95 transition-all duration-200"
                   style={{ WebkitTapHighlightColor: 'transparent' }}
                 >
                   <Smartphone className="w-6 h-6 mr-2" />
                   Pay ₹{selectedAmount} with UPI
                 </Button>
-                <p className="text-xs text-center text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-center text-muted-foreground">
                   👆 Tap to open Google Pay / PhonePe / Paytm
                 </p>
               </div>
             ) : (
               /* Desktop: QR Code */
               <div className="space-y-4">
-                <div className="flex items-center justify-center space-x-2 text-gray-700 dark:text-gray-300 mb-3">
+                <div className="flex items-center justify-center space-x-2 text-foreground/80 mb-3">
                   <QrCode className="w-5 h-5" />
                   <span className="font-medium">Scan with any UPI app</span>
                 </div>
                 
-                <div className="flex justify-center p-4 bg-white rounded-xl border-2 border-gray-200 dark:border-gray-700">
+                <div className="flex justify-center p-4 bg-white rounded-xl border-2 border-border">
                   <img
                     src="/upi-qr.jpeg"
                     alt="UPI QR Code"
@@ -194,13 +194,13 @@ export function CoffeeModal({ isOpen, onClose }: CoffeeModalProps) {
                 </div>
 
                 <div className="text-center space-y-2">
-                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    UPI ID: <span className="font-mono text-violet-600 dark:text-violet-400">{UPI_DETAILS.upiId}</span>
+                  <p className="text-sm font-medium text-foreground/80">
+                    UPI ID: <span className="font-mono text-primary">{UPI_DETAILS.upiId}</span>
                   </p>
                   <p className="text-base font-bold text-amber-600 dark:text-amber-400">
                     Enter Amount: ₹{selectedAmount}
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-muted-foreground">
                     Scan the QR code and enter ₹{selectedAmount} manually
                   </p>
                   
@@ -243,7 +243,7 @@ export function CoffeeModal({ isOpen, onClose }: CoffeeModalProps) {
                 <Heart className="w-5 h-5 fill-current" />
                 <span className="font-medium">Thank you for your support!</span>
               </div>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <p className="text-sm text-muted-foreground">
                 Your contribution helps keep College Reclaim free and ad-free for everyone.
               </p>
             </div>

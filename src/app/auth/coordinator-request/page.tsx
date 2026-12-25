@@ -64,7 +64,7 @@ export default function CoordinatorRequestPage() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-950 dark:to-gray-900 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -75,13 +75,13 @@ export default function CoordinatorRequestPage() {
               <div className="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="text-green-600 dark:text-green-400 w-8 h-8" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+              <h2 className="text-2xl font-bold text-foreground mb-2">
                 Request Submitted!
               </h2>
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
+              <p className="text-muted-foreground mb-6">
                 Your coordinator access request has been submitted successfully. Our admin team will review your application and notify you via email.
               </p>
-              <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+              <div className="space-y-2 text-sm text-muted-foreground">
                 <p>✅ Application received</p>
                 <p>⏳ Pending admin review</p>
                 <p>📧 You'll receive an email notification</p>
@@ -97,7 +97,7 @@ export default function CoordinatorRequestPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-950 dark:to-gray-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-2xl">
         <motion.div 
           className="mb-8"
@@ -116,20 +116,20 @@ export default function CoordinatorRequestPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
         >
-          <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-2xl border-2 border-blue-200 dark:border-blue-900/50">
+          <Card className="bg-card shadow-sm border border-border">
             <CardHeader className="text-center">
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="w-16 h-16 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg"
+                className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg"
               >
                 <Users className="text-white w-8 h-8" />
               </motion.div>
-              <CardTitle className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              <CardTitle className="text-2xl md:text-3xl font-bold text-foreground">
                 Request Coordinator Access
               </CardTitle>
-              <p className="text-gray-600 dark:text-gray-300 mt-2">
+              <p className="text-muted-foreground mt-2">
                 Apply for coordinator privileges to manage events
               </p>
             </CardHeader>
@@ -244,7 +244,7 @@ export default function CoordinatorRequestPage() {
 
                 <Button 
                   type="submit" 
-                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 h-11 font-semibold shadow-lg" 
+                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-11 font-semibold shadow-lg" 
                   disabled={isLoading}
                 >
                   {isLoading ? (
@@ -258,7 +258,7 @@ export default function CoordinatorRequestPage() {
                 </Button>
               </form>
 
-              <div className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
+              <div className="mt-6 text-center text-sm text-muted-foreground">
                 Already have coordinator access?{" "}
                 <Link href="/auth/coordinator-signin" className="text-blue-600 dark:text-blue-400 hover:underline font-semibold">
                   Sign in here

@@ -1,5 +1,6 @@
 "use client"
 
+import { Navbar } from "@/components/navbar"
 import { useState } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
@@ -124,31 +125,21 @@ export default function NewEventPage() {
   const today = new Date().toISOString().split('T')[0]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-      <div className="container mx-auto px-4 py-8 max-w-2xl">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
-        >
-          <Link href="/events" className="inline-flex items-center text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 mb-4 transition-colors">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Events
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <div className="page max-w-2xl py-8">
+        <div className="mb-8">
+          <Link href="/events" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="size-4" /> Events
           </Link>
-          
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-3 bg-gradient-to-br from-purple-600 to-pink-600 rounded-2xl">
-              <CalendarDays className="w-8 h-8 text-white" />
+          <div className="mt-4 flex items-center gap-3">
+            <span className="grid size-11 place-items-center rounded-xl bg-accent text-accent-foreground"><CalendarDays className="size-5" /></span>
+            <div>
+              <h1 className="page-title">Create an event</h1>
+              <p className="text-sm text-muted-foreground">Share a club or department event with the whole campus.</p>
             </div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-              Create Event
-            </h1>
           </div>
-          <p className="text-gray-600 dark:text-gray-300">
-            Organize and share exciting events with your college community.
-          </p>
-        </motion.div>
+        </div>
 
         {/* Form */}
         <motion.div
@@ -156,7 +147,7 @@ export default function NewEventPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <Card className="shadow-xl border border-gray-200 dark:border-gray-700">
+          <Card>
             <CardHeader>
               <CardTitle className="text-xl font-semibold">Event Details</CardTitle>
             </CardHeader>
@@ -167,7 +158,7 @@ export default function NewEventPage() {
                   <Label htmlFor="title">Event Title *</Label>
                   <Input
                     id="title"
-                    placeholder="e.g., Annual Tech Fest 2024"
+                    placeholder="e.g., Annual Tech Fest"
                     value={formData.title}
                     onChange={(e) => handleInputChange('title', e.target.value)}
                     required
@@ -283,7 +274,7 @@ export default function NewEventPage() {
                   <Button
                     type="submit"
                     disabled={loading}
-                    className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+                    className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
                   >
                     {loading ? (
                       <div className="flex items-center gap-2">
@@ -307,12 +298,12 @@ export default function NewEventPage() {
           transition={{ delay: 0.2 }}
           className="mt-8"
         >
-          <Card className="bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800">
+          <Card className="bg-accent/50 border-border">
             <CardContent className="p-6">
-              <h3 className="font-semibold text-purple-900 dark:text-purple-100 mb-3">
+              <h3 className="font-semibold text-foreground mb-3">
                 💡 Tips for organizing successful events:
               </h3>
-              <ul className="space-y-2 text-sm text-purple-800 dark:text-purple-200">
+              <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>• Choose a clear, attractive title that explains what your event is about</li>
                 <li>• Provide detailed descriptions to help students understand the value</li>
                 <li>• Pick realistic dates and allow enough time for planning and promotion</li>

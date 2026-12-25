@@ -1,5 +1,7 @@
 "use client"
 
+import { categoryOf } from "@/components/listing"
+import { Navbar } from "@/components/navbar"
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -29,6 +31,7 @@ export default function AdminDashboard() {
   const [foundItems, setFoundItems] = useState<any[]>([])
   const [events, setEvents] = useState<any[]>([])
   const [users, setUsers] = useState<any[]>([])
+  const [loaded, setLoaded] = useState(false)
   
   // Notification form
   const [notificationSubject, setNotificationSubject] = useState("")
@@ -38,38 +41,35 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     fetchData()
-  }, [activeTab])
+  }, [])
 
-  const fetchData = async () => {
+  const getJson = async (url: string) => {
     try {
-      if (activeTab === "coordinators") {
-        const res = await fetch("/api/coordinator-requests")
-        const data = await res.json()
-        setCoordinatorRequests(data.requests || [])
-      } else if (activeTab === "books") {
-        const res = await fetch("/api/books?limit=1000")
-        const data = await res.json()
-        setBooks(Array.isArray(data) ? data : data.books || data.items || [])
-      } else if (activeTab === "lost") {
-        const res = await fetch("/api/lost-items?limit=1000")
-        const data = await res.json()
-        setLostItems(Array.isArray(data) ? data : data.items || data.lostItems || [])
-      } else if (activeTab === "found") {
-        const res = await fetch("/api/found-items?limit=1000")
-        const data = await res.json()
-        setFoundItems(Array.isArray(data) ? data : data.items || data.foundItems || [])
-      } else if (activeTab === "events") {
-        const res = await fetch("/api/events?limit=1000")
-        const data = await res.json()
-        setEvents(Array.isArray(data) ? data : data.events || [])
-      } else if (activeTab === "notify") {
-        const res = await fetch("/api/admin/users")
-        const data = await res.json()
-        setUsers(data.users || [])
-      }
-    } catch (error) {
-      console.error("Error fetching data:", error)
+      const res = await fetch(url)
+      return res.ok ? await res.json() : null
+    } catch {
+      return null
     }
+  }
+
+  // Loads every list at once so the counts at the top are always right
+  const fetchData = async () => {
+    const [req, bk, lost, found, ev, us] = await Promise.all([
+      getJson("/api/coordinator-requests"),
+      getJson("/api/books?limit=1000"),
+      getJson("/api/lost-items?limit=1000"),
+      getJson("/api/found-items?limit=1000"),
+      getJson("/api/events?limit=1000"),
+      getJson("/api/admin/users"),
+    ])
+    const list = (d: any, ...keys: string[]) => Array.isArray(d) ? d : keys.map((k) => d?.[k]).find(Array.isArray) || []
+    setCoordinatorRequests(list(req, "requests"))
+    setBooks(list(bk, "books", "items"))
+    setLostItems(list(lost, "items", "lostItems"))
+    setFoundItems(list(found, "items", "foundItems"))
+    setEvents(list(ev, "events"))
+    setUsers(list(us, "users"))
+    setLoaded(true)
   }
 
   const handleDelete = async (type: string, id: string) => {
@@ -173,120 +173,89 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-      {/* Header - Fixed with proper mobile spacing */}
-      <header className="bg-white dark:bg-gray-900 border-b-2 border-gray-200 dark:border-gray-800 shadow-sm sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-14 sm:h-16">
-            <Link href="/" className="flex items-center space-x-2 sm:space-x-3">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-purple-600 rounded-lg flex items-center justify-center">
-                <Shield className="text-white w-4 h-4 sm:w-6 sm:h-6" />
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-base sm:text-xl text-gray-900 dark:text-white hidden xs:inline">College Reclaim</span>
-                <Badge className="bg-purple-600 text-white border-0 text-xs">Admin</Badge>
-              </div>
-            </Link>
-            
-            <div className="flex items-center space-x-1 sm:space-x-2">
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={toggleTheme}
-                className="text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 px-2"
-              >
-                {theme === "dark" ? <Sun className="h-4 w-4 sm:h-5 sm:w-5" /> : <Moon className="h-4 w-4 sm:h-5 sm:w-5" />}
-              </Button>
-              <Link href="/">
-                <Button variant="ghost" size="sm" className="text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 hidden sm:flex">
-                  <Home className="h-4 w-4 mr-2" />
-                  Home
-                </Button>
-                <Button variant="ghost" size="sm" className="text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 sm:hidden px-2">
-                  <Home className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={() => router.push("/auth/signin")}
-                className="text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 hidden sm:flex"
-              >
-                <LogOut className="h-4 w-4 mr-2" />
-                Logout
-              </Button>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={() => router.push("/auth/signin")}
-                className="text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 sm:hidden px-2"
-              >
-                <LogOut className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-background">
+      <Navbar />
 
       {/* Main Content - Add top padding for mobile to account for fixed header */}
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pt-4">
-        <div className="mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">Admin Dashboard</h1>
-          <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300">Manage books, found items, events, and coordinators</p>
+      <main className="page py-8">
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-sm font-medium text-primary"><Shield className="size-4" /> Admin</p>
+            <h1 className="page-title mt-1">Admin dashboard</h1>
+            <p className="page-sub">Manage posts, events, chats and coordinator requests.</p>
+          </div>
+        </div>
+
+        <div className="mb-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {[
+            { k: "lost", label: "Lost items", n: Array.isArray(lostItems) ? lostItems.length : 0, icon: Package },
+            { k: "found", label: "Found items", n: Array.isArray(foundItems) ? foundItems.length : 0, icon: Package },
+            { k: "books", label: "Books", n: Array.isArray(books) ? books.length : 0, icon: BookOpen },
+            { k: "events", label: "Events", n: Array.isArray(events) ? events.length : 0, icon: Calendar },
+            { k: "coordinators", label: "Pending requests", n: coordinatorRequests.filter(r => r.status === "PENDING").length, icon: UserCheck, alert: true },
+            { k: "notifications", label: "Users", n: Array.isArray(users) ? users.length : 0, icon: Mail },
+          ].map(({ k, label, n, icon: Icon, alert }) => (
+            <button key={label} onClick={() => setActiveTab(k)}
+              className={`surface p-4 text-left transition-colors hover:bg-muted/60 ${activeTab === k ? "ring-2 ring-primary" : ""}`}>
+              <Icon className={`size-4 ${alert && n > 0 ? "text-lost" : "text-muted-foreground"}`} />
+              <p className={`mt-2 text-2xl font-semibold tabular-nums ${alert && n > 0 ? "text-lost" : "text-foreground"}`}>{loaded ? n : "–"}</p>
+              <p className="text-xs text-muted-foreground">{label}</p>
+            </button>
+          ))}
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4 sm:space-y-6">
-          <TabsList className="grid w-full grid-cols-3 sm:grid-cols-7 bg-white dark:bg-gray-900 border-2 border-gray-200 dark:border-gray-800 p-1 gap-1">
+          <TabsList className="flex w-full justify-start overflow-x-auto bg-card border border-border p-1 gap-1 h-auto [scrollbar-width:none]">
             <TabsTrigger 
               value="books" 
-              className="data-[state=active]:bg-purple-600 data-[state=active]:text-white text-gray-900 dark:text-white font-medium"
+              className="shrink-0 px-3 py-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground font-medium"
             >
               <BookOpen className="h-4 w-4 mr-2" />
               Books
             </TabsTrigger>
             <TabsTrigger 
               value="lost"
-              className="data-[state=active]:bg-purple-600 data-[state=active]:text-white text-gray-900 dark:text-white font-medium"
+              className="shrink-0 px-3 py-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground font-medium"
             >
               <Package className="h-4 w-4 mr-2" />
               Lost Items
             </TabsTrigger>
             <TabsTrigger 
               value="found"
-              className="data-[state=active]:bg-purple-600 data-[state=active]:text-white text-gray-900 dark:text-white font-medium"
+              className="shrink-0 px-3 py-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground font-medium"
             >
               <Package className="h-4 w-4 mr-2" />
               Found Items
             </TabsTrigger>
             <TabsTrigger 
               value="events"
-              className="data-[state=active]:bg-purple-600 data-[state=active]:text-white text-gray-900 dark:text-white font-medium"
+              className="shrink-0 px-3 py-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground font-medium"
             >
               <Calendar className="h-4 w-4 mr-2" />
               Events
             </TabsTrigger>
             <TabsTrigger 
               value="conversations"
-              className="data-[state=active]:bg-purple-600 data-[state=active]:text-white text-gray-900 dark:text-white font-medium"
+              className="shrink-0 px-3 py-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground font-medium"
             >
               <MessageSquare className="h-4 w-4 mr-2" />
               Chats
             </TabsTrigger>
             <TabsTrigger 
               value="coordinators"
-              className="data-[state=active]:bg-purple-600 data-[state=active]:text-white text-gray-900 dark:text-white font-medium relative"
+              className="shrink-0 px-3 py-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground font-medium relative"
             >
               <UserCheck className="h-4 w-4 mr-2" />
               Coordinators
               {coordinatorRequests.filter(r => r.status === "PENDING").length > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-600 text-white text-xs rounded-full flex items-center justify-center font-bold">
+                <span className="absolute -top-1 -right-1 w-5 h-5 bg-lost text-white text-xs rounded-full flex items-center justify-center font-bold">
                   {coordinatorRequests.filter(r => r.status === "PENDING").length}
                 </span>
               )}
             </TabsTrigger>
             <TabsTrigger 
               value="notifications"
-              className="data-[state=active]:bg-purple-600 data-[state=active]:text-white text-gray-900 dark:text-white font-medium"
+              className="shrink-0 px-3 py-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground font-medium"
             >
               <Mail className="h-4 w-4 mr-2" />
               Notify
@@ -295,27 +264,27 @@ export default function AdminDashboard() {
 
           {/* Books Tab */}
           <TabsContent value="books">
-            <Card className="bg-white dark:bg-gray-900 border-2 border-gray-200 dark:border-gray-800">
+            <Card className="bg-card border border-border">
               <CardHeader>
-                <CardTitle className="text-gray-900 dark:text-white">Manage Books</CardTitle>
+                <CardTitle className="text-foreground">Manage Books</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {!Array.isArray(books) || books.length === 0 ? (
-                    <p className="text-center py-8 text-gray-700 dark:text-gray-300">No books listed</p>
+                    <p className="text-center py-8 text-foreground/80">No books listed</p>
                   ) : (
                     books.map((book: any) => (
                       <motion.div
                         key={book.id}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-lg"
+                        className="flex items-start gap-4 p-4 bg-muted/40 border border-border rounded-xl"
                       >
-                        <div className="flex-1">
-                          <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{book.title}</h3>
-                          <p className="text-sm text-gray-700 dark:text-gray-300">{book.author}</p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">
-                            {book.type} • ₹{book.price} • {book.condition}
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-semibold text-foreground truncate">{book.title}</h3>
+                          <p className="text-sm text-foreground/80">{book.author}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {book.type === "RENT" ? "For rent" : "For sale"} · ₹{book.priceOrRent ?? book.price} · {String(book.condition || "").replace("_", " ").toLowerCase()}
                           </p>
                         </div>
                         <Button
@@ -323,10 +292,9 @@ export default function AdminDashboard() {
                           size="sm"
                           onClick={() => handleDelete("book", book.id)}
                           disabled={isLoading}
-                          className="bg-red-600 hover:bg-red-700 text-white"
+                          className="shrink-0 bg-transparent border border-destructive/40 text-destructive hover:bg-destructive hover:text-white"
                         >
-                          <Trash2 className="h-4 w-4 mr-2" />
-                          Delete
+                          <Trash2 className="h-4 w-4" /><span className="hidden sm:inline">Delete</span>
                         </Button>
                       </motion.div>
                     ))
@@ -338,27 +306,27 @@ export default function AdminDashboard() {
 
           {/* Lost Items Tab */}
           <TabsContent value="lost">
-            <Card className="bg-white dark:bg-gray-900 border-2 border-gray-200 dark:border-gray-800">
+            <Card className="bg-card border border-border">
               <CardHeader>
-                <CardTitle className="text-gray-900 dark:text-white">Manage Lost Items</CardTitle>
+                <CardTitle className="text-foreground">Manage Lost Items</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {!Array.isArray(lostItems) || lostItems.length === 0 ? (
-                    <p className="text-center py-8 text-gray-700 dark:text-gray-300">No lost items</p>
+                    <p className="text-center py-8 text-foreground/80">No lost items</p>
                   ) : (
                     lostItems.map((item: any) => (
                       <motion.div
                         key={item.id}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-lg"
+                        className="flex items-start gap-4 p-4 bg-muted/40 border border-border rounded-xl"
                       >
-                        <div className="flex-1">
-                          <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{item.title}</h3>
-                          <p className="text-sm text-gray-700 dark:text-gray-300">{item.description}</p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">
-                            {item.category} • {item.location} • {new Date(item.dateLost).toLocaleDateString()}
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-semibold text-foreground truncate">{item.title}</h3>
+                          <p className="text-sm text-foreground/80 line-clamp-2">{item.description}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {categoryOf(item.category).label} · {item.location} · {new Date(item.dateLost).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                           </p>
                         </div>
                         <Button
@@ -366,10 +334,9 @@ export default function AdminDashboard() {
                           size="sm"
                           onClick={() => handleDelete("lost", item.id)}
                           disabled={isLoading}
-                          className="bg-red-600 hover:bg-red-700 text-white"
+                          className="shrink-0 bg-transparent border border-destructive/40 text-destructive hover:bg-destructive hover:text-white"
                         >
-                          <Trash2 className="h-4 w-4 mr-2" />
-                          Delete
+                          <Trash2 className="h-4 w-4" /><span className="hidden sm:inline">Delete</span>
                         </Button>
                       </motion.div>
                     ))
@@ -381,27 +348,27 @@ export default function AdminDashboard() {
 
           {/* Found Items Tab */}
           <TabsContent value="found">
-            <Card className="bg-white dark:bg-gray-900 border-2 border-gray-200 dark:border-gray-800">
+            <Card className="bg-card border border-border">
               <CardHeader>
-                <CardTitle className="text-gray-900 dark:text-white">Manage Found Items</CardTitle>
+                <CardTitle className="text-foreground">Manage Found Items</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {!Array.isArray(foundItems) || foundItems.length === 0 ? (
-                    <p className="text-center py-8 text-gray-700 dark:text-gray-300">No found items</p>
+                    <p className="text-center py-8 text-foreground/80">No found items</p>
                   ) : (
                     foundItems.map((item: any) => (
                       <motion.div
                         key={item.id}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-lg"
+                        className="flex items-start gap-4 p-4 bg-muted/40 border border-border rounded-xl"
                       >
-                        <div className="flex-1">
-                          <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{item.title}</h3>
-                          <p className="text-sm text-gray-700 dark:text-gray-300">{item.description}</p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">
-                            {item.category} • {item.location} • {new Date(item.dateFound).toLocaleDateString()}
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-semibold text-foreground truncate">{item.title}</h3>
+                          <p className="text-sm text-foreground/80 line-clamp-2">{item.description}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {categoryOf(item.category).label} · {item.location} · {new Date(item.dateFound).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                           </p>
                         </div>
                         <Button
@@ -409,10 +376,9 @@ export default function AdminDashboard() {
                           size="sm"
                           onClick={() => handleDelete("found", item.id)}
                           disabled={isLoading}
-                          className="bg-red-600 hover:bg-red-700 text-white"
+                          className="shrink-0 bg-transparent border border-destructive/40 text-destructive hover:bg-destructive hover:text-white"
                         >
-                          <Trash2 className="h-4 w-4 mr-2" />
-                          Delete
+                          <Trash2 className="h-4 w-4" /><span className="hidden sm:inline">Delete</span>
                         </Button>
                       </motion.div>
                     ))
@@ -424,27 +390,27 @@ export default function AdminDashboard() {
 
           {/* Events Tab */}
           <TabsContent value="events">
-            <Card className="bg-white dark:bg-gray-900 border-2 border-gray-200 dark:border-gray-800">
+            <Card className="bg-card border border-border">
               <CardHeader>
-                <CardTitle className="text-gray-900 dark:text-white">Manage Events</CardTitle>
+                <CardTitle className="text-foreground">Manage Events</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {!Array.isArray(events) || events.length === 0 ? (
-                    <p className="text-center py-8 text-gray-700 dark:text-gray-300">No events</p>
+                    <p className="text-center py-8 text-foreground/80">No events</p>
                   ) : (
                     events.map((event: any) => (
                       <motion.div
                         key={event.id}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-lg"
+                        className="flex items-start gap-4 p-4 bg-muted/40 border border-border rounded-xl"
                       >
-                        <div className="flex-1">
-                          <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{event.title}</h3>
-                          <p className="text-sm text-gray-700 dark:text-gray-300">{event.description}</p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">
-                            {event.clubOrDept} • {event.venue} • {new Date(event.date).toLocaleDateString()}
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-semibold text-foreground truncate">{event.title}</h3>
+                          <p className="text-sm text-foreground/80 line-clamp-2">{event.description}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {event.clubOrDept} · {event.venue} · {new Date(event.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                           </p>
                         </div>
                         <Button
@@ -452,10 +418,9 @@ export default function AdminDashboard() {
                           size="sm"
                           onClick={() => handleDelete("event", event.id)}
                           disabled={isLoading}
-                          className="bg-red-600 hover:bg-red-700 text-white"
+                          className="shrink-0 bg-transparent border border-destructive/40 text-destructive hover:bg-destructive hover:text-white"
                         >
-                          <Trash2 className="h-4 w-4 mr-2" />
-                          Delete
+                          <Trash2 className="h-4 w-4" /><span className="hidden sm:inline">Delete</span>
                         </Button>
                       </motion.div>
                     ))
@@ -467,18 +432,18 @@ export default function AdminDashboard() {
 
           {/* Conversations Tab */}
           <TabsContent value="conversations">
-            <Card className="bg-white dark:bg-gray-900 border-2 border-gray-200 dark:border-gray-800">
+            <Card className="bg-card border border-border">
               <CardHeader>
-                <CardTitle className="text-gray-900 dark:text-white">Chat Monitoring</CardTitle>
+                <CardTitle className="text-foreground">Chat Monitoring</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-center py-8">
                   <MessageSquare className="h-16 w-16 mx-auto text-gray-400 mb-4" />
-                  <p className="text-gray-700 dark:text-gray-300 mb-4">
+                  <p className="text-foreground/80 mb-4">
                     View and monitor all user conversations
                   </p>
                   <Link href="/admin/conversations">
-                    <Button className="bg-purple-600 hover:bg-purple-700 text-white">
+                    <Button className="">
                       <MessageSquare className="h-4 w-4 mr-2" />
                       Open Chat Dashboard
                     </Button>
@@ -490,9 +455,9 @@ export default function AdminDashboard() {
 
           {/* Coordinators Tab */}
           <TabsContent value="coordinators">
-            <Card className="bg-white dark:bg-gray-900 border-2 border-gray-200 dark:border-gray-800">
+            <Card className="bg-card border border-border">
               <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle className="text-gray-900 dark:text-white">Coordinator Requests</CardTitle>
+                <CardTitle className="text-foreground">Coordinator Requests</CardTitle>
                 <Button
                   size="sm"
                   variant="outline"
@@ -507,49 +472,43 @@ export default function AdminDashboard() {
               <CardContent>
                 <div className="space-y-4">
                   {!Array.isArray(coordinatorRequests) || coordinatorRequests.length === 0 ? (
-                    <p className="text-center py-8 text-gray-700 dark:text-gray-300">No coordinator requests</p>
+                    <p className="text-center py-8 text-foreground/80">No coordinator requests</p>
                   ) : (
                     coordinatorRequests.map((request: any) => (
                       <motion.div
                         key={request.id}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className={`p-4 border-2 rounded-lg ${
-                          request.status === "PENDING" 
-                            ? "border-yellow-400 bg-yellow-50 dark:bg-yellow-900/20" 
-                            : request.status === "APPROVED"
-                            ? "border-green-400 bg-green-50 dark:bg-green-900/20"
-                            : "border-red-400 bg-red-50 dark:bg-red-900/20"
-                        }`}
+                        className={`p-4 border rounded-xl bg-muted/40 ${request.status === "PENDING" ? "border-amber-500/50" : "border-border"}`}
                       >
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center space-x-3 mb-2">
-                              <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{request.name}</h3>
+                        <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2 mb-2">
+                              <h3 className="font-semibold text-lg text-foreground">{request.name}</h3>
                               <Badge className={
                                 request.status === "PENDING"
-                                  ? "bg-yellow-600 text-white border-0"
+                                  ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-0"
                                   : request.status === "APPROVED"
-                                  ? "bg-green-600 text-white border-0"
-                                  : "bg-red-600 text-white border-0"
+                                  ? "tag-found border-0"
+                                  : "tag-lost border-0"
                               }>
                                 {request.status}
                               </Badge>
                             </div>
-                            <p className="text-sm text-gray-700 dark:text-gray-300 mb-1"><strong>Email:</strong> {request.email}</p>
-                            <p className="text-sm text-gray-700 dark:text-gray-300 mb-1"><strong>Department:</strong> {request.department}</p>
+                            <p className="text-sm text-foreground/80 mb-1"><strong>Email:</strong> {request.email}</p>
+                            <p className="text-sm text-foreground/80 mb-1"><strong>Department:</strong> {request.department}</p>
                             {request.phoneNumber && (
-                              <p className="text-sm text-gray-700 dark:text-gray-300 mb-1"><strong>Phone:</strong> {request.phoneNumber}</p>
+                              <p className="text-sm text-foreground/80 mb-1"><strong>Phone:</strong> {request.phoneNumber}</p>
                             )}
-                            <p className="text-sm text-gray-700 dark:text-gray-300 mt-2"><strong>Message:</strong> {request.message}</p>
+                            <p className="text-sm text-foreground/80 mt-2"><strong>Message:</strong> {request.message}</p>
                           </div>
                           {request.status === "PENDING" && (
-                            <div className="flex flex-col space-y-2 ml-4">
+                            <div className="flex sm:flex-col gap-2">
                               <Button
                                 size="sm"
                                 onClick={() => handleCoordinatorAction(request.id, "approve")}
                                 disabled={isLoading}
-                                className="bg-green-600 hover:bg-green-700 text-white"
+                                className="bg-found text-white hover:bg-found/90"
                               >
                                 <ThumbsUp className="w-4 h-4 mr-2" />
                                 Approve
@@ -559,7 +518,7 @@ export default function AdminDashboard() {
                                 variant="destructive"
                                 onClick={() => handleCoordinatorAction(request.id, "reject")}
                                 disabled={isLoading}
-                                className="bg-red-600 hover:bg-red-700 text-white"
+                                className="shrink-0 bg-transparent border border-destructive/40 text-destructive hover:bg-destructive hover:text-white"
                               >
                                 <ThumbsDown className="w-4 h-4 mr-2" />
                                 Reject
@@ -577,14 +536,14 @@ export default function AdminDashboard() {
 
           {/* Notifications Tab */}
           <TabsContent value="notifications">
-            <Card className="bg-white dark:bg-gray-900 border-2 border-gray-200 dark:border-gray-800">
+            <Card className="bg-card border border-border">
               <CardHeader>
-                <CardTitle className="text-gray-900 dark:text-white">Send Email Notification</CardTitle>
+                <CardTitle className="text-foreground">Send Email Notification</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {/* Send to All or Specific User Toggle */}
-                  <div className="flex items-center space-x-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700">
+                  <div className="flex items-center space-x-4 p-4 bg-muted rounded-lg border-2 border-border">
                     <label className="flex items-center space-x-2 cursor-pointer">
                       <input
                         type="radio"
@@ -592,7 +551,7 @@ export default function AdminDashboard() {
                         onChange={() => { setSendToAll(true); setRecipientEmail("") }}
                         className="w-4 h-4 text-purple-600"
                       />
-                      <span className="text-gray-900 dark:text-white font-medium">Send to All Users</span>
+                      <span className="text-foreground font-medium">Send to All Users</span>
                     </label>
                     <label className="flex items-center space-x-2 cursor-pointer">
                       <input
@@ -601,14 +560,14 @@ export default function AdminDashboard() {
                         onChange={() => setSendToAll(false)}
                         className="w-4 h-4 text-purple-600"
                       />
-                      <span className="text-gray-900 dark:text-white font-medium">Send to Specific User</span>
+                      <span className="text-foreground font-medium">Send to Specific User</span>
                     </label>
                   </div>
 
                   {/* Recipient Selection */}
                   {!sendToAll && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-900 dark:text-white mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Recipient Email Address
                       </label>
                       <Input
@@ -616,24 +575,24 @@ export default function AdminDashboard() {
                         value={recipientEmail}
                         onChange={(e) => setRecipientEmail(e.target.value)}
                         placeholder="Enter recipient email address..."
-                        className="bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
+                        className="bg-card border-2 border-border text-foreground"
                       />
                     </div>
                   )}
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-900 dark:text-white mb-2">
+                    <label className="block text-sm font-medium text-foreground mb-2">
                       Subject
                     </label>
                     <Input
                       value={notificationSubject}
                       onChange={(e) => setNotificationSubject(e.target.value)}
                       placeholder="Enter email subject..."
-                      className="bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
+                      className="bg-card border-2 border-border text-foreground"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-900 dark:text-white mb-2">
+                    <label className="block text-sm font-medium text-foreground mb-2">
                       Message
                     </label>
                     <Textarea
@@ -641,7 +600,7 @@ export default function AdminDashboard() {
                       onChange={(e) => setNotificationMessage(e.target.value)}
                       placeholder="Enter your message..."
                       rows={6}
-                      className="bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
+                      className="bg-card border-2 border-border text-foreground"
                     />
                   </div>
                   
@@ -657,7 +616,7 @@ export default function AdminDashboard() {
                   <Button
                     onClick={handleSendNotification}
                     disabled={isLoading}
-                    className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+                    className="w-full"
                   >
                     <Mail className="h-4 w-4 mr-2" />
                     {sendToAll ? "Send to All Users" : "Send to Selected User"}

@@ -48,12 +48,12 @@ export function PageLoading() {
           transition={{ duration: 0.5 }}
           className="mb-4"
         >
-          <div className="w-16 h-16 bg-gradient-to-br from-violet-600 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto shadow-lg">
+          <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto shadow-lg">
             <Sparkles className="text-white w-8 h-8 animate-pulse" />
           </div>
         </motion.div>
         <motion.h2 
-          className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent mb-2"
+          className="text-2xl font-bold text-primary mb-2"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
